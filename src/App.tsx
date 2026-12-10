@@ -55,6 +55,9 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ContactUs from "./pages/ContactUs";
 import About from "./pages/About";
 import TermsOfService from "./pages/TermsOfService";
+import Guides from "./pages/Guides";
+import GuideDetail from "./pages/GuideDetail";
+import FAQ from "./pages/FAQ";
 
 const queryClient = new QueryClient();
 
@@ -121,6 +124,9 @@ const App = () => {
               <Route path="/about" element={<About />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/guides" element={<Guides />} />
+              <Route path="/guides/:slug" element={<GuideDetail />} />
+              <Route path="/faq" element={<FAQ />} />
 
               {/* Legacy redirects */}
               <Route path="/welcome" element={<WelcomeScreen />} />

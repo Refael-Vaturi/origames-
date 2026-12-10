@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Settings, LogIn, ShieldCheck, ChevronRight, Sparkles, Search } from "lucide-react";
@@ -487,15 +487,17 @@ const PortalScreen = () => {
 
         {/* Footer */}
         <footer className="pt-8 pb-2 flex items-center justify-center gap-3 flex-wrap text-xs text-muted-foreground">
-          <button onClick={() => navigate("/about")} className="hover:text-foreground">{t("portal.about")}</button>
+          <Link to="/guides" className="hover:text-foreground">Guides</Link>
           <span className="opacity-30">·</span>
-          <button onClick={() => navigate("/contact")} className="hover:text-foreground">{t("portal.contact")}</button>
+          <Link to="/faq" className="hover:text-foreground">FAQ</Link>
           <span className="opacity-30">·</span>
-          <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground">
-            {t("portal.privacyPolicy")}
-          </button>
+          <Link to="/about" className="hover:text-foreground">{t("portal.about")}</Link>
           <span className="opacity-30">·</span>
-          <button onClick={() => navigate("/terms")} className="hover:text-foreground">{t("portal.terms")}</button>
+          <Link to="/contact" className="hover:text-foreground">{t("portal.contact")}</Link>
+          <span className="opacity-30">·</span>
+          <Link to="/privacy-policy" className="hover:text-foreground">{t("portal.privacyPolicy")}</Link>
+          <span className="opacity-30">·</span>
+          <Link to="/terms" className="hover:text-foreground">{t("portal.terms")}</Link>
         </footer>
       </main>
 
