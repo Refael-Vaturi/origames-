@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -108,13 +109,13 @@ const DailyTriviaGame = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center">
+    <div className="arcade-page min-h-screen bg-background flex flex-col items-center">
       <div className="w-full max-w-sm flex flex-col items-center px-4 pt-4 pb-8" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
-        <div className="w-full flex items-center justify-between mb-4">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-6">
           <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }}>
             <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
           </Button>
-          <h1 className="font-display font-bold text-foreground">Daily Trivia</h1>
+          <GameArtwork gameId="daily-trivia" className="arcade-header-art" /><h1 className="font-display font-bold text-foreground">Daily Trivia</h1>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Flame className={`w-4 h-4 ${streak.streak > 0 ? "text-orange-500" : ""}`} />
             {streak.streak}
@@ -148,20 +149,21 @@ const DailyTriviaGame = () => {
                 const isCorrectChoice = i === q.correct;
                 const showResult = selected !== null;
                 let cls = "border-border bg-card text-foreground";
-                if (showResult && isCorrectChoice) cls = "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+                if (showResult && isCorrectChoice) cls = "border-primary bg-primary/10 text-primary";
                 else if (showResult && isSelected && !isCorrectChoice) cls = "border-destructive bg-destructive/10 text-destructive";
 
                 return (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={i}
                     onClick={() => choose(i)}
                     disabled={selected !== null}
-                    className={`w-full text-left rtl:text-right px-4 py-3 rounded-xl border-2 font-medium transition flex items-center justify-between gap-2 ${cls}`}
+                    className={`h-auto min-h-14 whitespace-normal w-full text-left rtl:text-right px-4 py-3 rounded-lg border-2 font-medium transition flex items-center justify-between gap-2 ${cls}`}
                   >
                     <span>{choice}</span>
                     {showResult && isCorrectChoice && <Check className="w-4 h-4 shrink-0" />}
                     {showResult && isSelected && !isCorrectChoice && <X className="w-4 h-4 shrink-0" />}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -207,10 +209,10 @@ const DailyTriviaGame = () => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
           >
-            <div className="max-w-sm w-full text-center text-white space-y-5">
+            <div className="max-w-sm w-full text-center text-foreground space-y-5">
               <DailyTriviaGlyph />
               <h1 className="text-2xl font-display font-bold">Daily Trivia</h1>
-              <p className="text-sm text-white/70">{t("dailyTrivia.intro")}</p>
+              <p className="text-sm text-muted-foreground">{t("dailyTrivia.intro")}</p>
               <Button
                 size="lg"
                 className="w-full font-bold"

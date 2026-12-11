@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -172,7 +173,7 @@ const FruitMergeGame = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden select-none touch-none">
+    <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas
         ref={canvasRef}
         className="absolute inset-0"
@@ -181,7 +182,7 @@ const FruitMergeGame = () => {
         onPointerUp={handlePointerUp}
       />
 
-      <div className="absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
         <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-[#78350f]/70 hover:text-[#78350f] bg-white/40 hover:bg-white/60">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
@@ -193,12 +194,13 @@ const FruitMergeGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "#fff7ed" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center py-8" style={{ color: "#78350f" }}>
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center py-8" style={{ color: "hsl(var(--foreground))" }}>
+              <GameArtwork gameId="fruit-merge" className="arcade-menu-art" priority />
               <FruitMergeGlyph className="w-28 h-20 mx-auto" />
-              <h1 className="text-4xl font-display font-black text-center -mt-2" style={{ color: "#78350f" }}>
+              <h1 className="text-4xl font-display font-black text-center -mt-2" style={{ color: "hsl(var(--foreground))" }}>
                 Fruit Merge
               </h1>
               <p className="text-sm text-center mt-3 opacity-70">
@@ -212,8 +214,8 @@ const FruitMergeGame = () => {
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="mt-6">
                 <Button
                   size="lg"
-                  className="w-full text-white font-display font-bold text-base"
-                  style={{ background: "#16a34a", boxShadow: "0 0 30px rgba(22,163,74,0.3)" }}
+                  className="w-full text-foreground font-display font-bold text-base"
+                  
                   onClick={startGame}
                 >
                   {t("fruitMerge.start")}
@@ -232,10 +234,10 @@ const FruitMergeGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "#fff7ed" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center py-8 text-center" style={{ color: "#78350f" }}>
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center py-8 text-center" style={{ color: "hsl(var(--foreground))" }}>
               <motion.div
                 className="mx-auto"
                 initial={{ scale: 0.5, rotate: -15 }}
@@ -269,7 +271,7 @@ const FruitMergeGame = () => {
                   </Button>
                 </motion.div>
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button className="w-full text-white font-bold" style={{ background: "#16a34a" }} onClick={startGame}>
+                  <Button className="w-full text-foreground font-bold"  onClick={startGame}>
                     {t("arcade.retry")}
                   </Button>
                 </motion.div>

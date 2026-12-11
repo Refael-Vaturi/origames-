@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -174,11 +175,11 @@ const WobbleRaceGame = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden select-none touch-none">
+    <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas ref={canvasRef} className="absolute inset-0" onPointerDown={handleTap} />
 
-      <div className="absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
-        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-white/90 hover:text-white bg-black/20 hover:bg-black/30">
+      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/90 hover:text-foreground bg-black/20 hover:bg-black/30">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
       </div>
@@ -189,33 +190,34 @@ const WobbleRaceGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "radial-gradient(ellipse at 50% 20%, #142238 0%, #060a12 65%)" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8">
+              <GameArtwork gameId="wobble-race" className="arcade-menu-art" priority />
               <WobbleRaceGlyph className="w-full h-16" />
               <h1 className="text-4xl font-display font-black text-center -mt-1">
-                <span className="text-yellow-400">Wobble</span> <span className="text-sky-300">Race</span>
+                <span className="text-game-yellow">Wobble</span> <span className="text-game-cyan">Race</span>
               </h1>
-              <p className="text-sm text-white/60 text-center mt-3">
+              <p className="text-sm text-muted-foreground text-center mt-3">
                 {isFirstVisit ? t("wobbleRace.intro") : t("wobbleRace.tagline")}
               </p>
 
-              <div className="flex items-center justify-center gap-2 text-xs text-white/50 mt-4">
-                <Trophy className="w-4 h-4 text-amber-400" /> {t("arcade.bestLabel")}: {best}
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-4">
+                <Trophy className="w-4 h-4 text-game-yellow" /> {t("arcade.bestLabel")}: {best}
               </div>
 
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="mt-6">
                 <Button
                   size="lg"
-                  className="w-full bg-yellow-400 hover:bg-yellow-300 text-[#1a1206] font-display font-bold text-base shadow-[0_0_40px_rgba(250,204,21,0.4)]"
+                  className="w-full font-display font-bold text-base"
                   onClick={startGame}
                 >
                   {t("wobbleRace.start")}
                 </Button>
               </motion.div>
 
-              <div className="mt-6 border-t border-white/10 pt-4">
+              <div className="mt-6 border-t border-border pt-4">
                 <ArcadeLeaderboard gameId="wobble_race" currentUserId={userId} refreshKey={refreshKey} />
               </div>
             </div>
@@ -227,44 +229,44 @@ const WobbleRaceGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "radial-gradient(ellipse at 50% 20%, #142238 0%, #060a12 65%)" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8 text-center">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8 text-center">
               <motion.div
                 className="mx-auto"
                 initial={{ scale: 0.5, rotate: -15 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 260, damping: 12 }}
               >
-                {phase === "finished" ? <Flag className="w-14 h-14 mx-auto text-sky-300" /> : <WobbleRaceGlyph className="w-24 h-16 mx-auto" />}
+                {phase === "finished" ? <Flag className="w-14 h-14 mx-auto text-game-cyan" /> : <WobbleRaceGlyph className="w-24 h-16 mx-auto" />}
               </motion.div>
               <h2 className="text-2xl font-display font-bold mt-1">{phase === "finished" ? t("wobbleRace.finished") : t("wobbleRace.timeUp")}</h2>
-              <div className="text-5xl font-display font-black tabular-nums text-yellow-400 mt-1">
+              <div className="text-5xl font-display font-black tabular-nums text-game-yellow mt-1">
                 {finalScore}
               </div>
               {finalScore >= best && finalScore > 0 && (
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-semibold mt-2"
+                  className="flex items-center justify-center gap-1.5 text-game-yellow text-sm font-semibold mt-2"
                 >
                   <Sparkles className="w-4 h-4" /> {t("arcade.newBest")}
                 </motion.div>
               )}
               <div className="flex gap-2 mt-5">
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button variant="outline" className="w-full border-white/30 text-white" onClick={submitToLeaderboard}>
+                  <Button variant="outline" className="w-full border-border text-foreground" onClick={submitToLeaderboard}>
                     {t("arcade.submitScore")}
                   </Button>
                 </motion.div>
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button className="w-full bg-yellow-400 hover:bg-yellow-300 text-[#1a1206] font-bold" onClick={startGame}>
+                  <Button className="w-full font-display font-bold text-base" onClick={startGame}>
                     {t("arcade.retry")}
                   </Button>
                 </motion.div>
               </div>
-              <div className="mt-5 border-t border-white/10 pt-4">
+              <div className="mt-5 border-t border-border pt-4">
                 <ArcadeLeaderboard gameId="wobble_race" currentUserId={userId} refreshKey={refreshKey} />
               </div>
             </div>

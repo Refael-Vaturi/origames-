@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -26,8 +27,8 @@ import {
 } from "./logic";
 
 const STATUS_BG: Record<LetterStatus, string> = {
-  correct: "bg-emerald-500 text-white border-emerald-500",
-  present: "bg-amber-400 text-white border-amber-400",
+  correct: "bg-primary text-primary-foreground border-primary",
+  present: "bg-game-yellow text-primary-foreground border-game-yellow",
   absent: "bg-muted text-muted-foreground border-muted",
 };
 
@@ -165,13 +166,13 @@ const WordLadderGame = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center">
+    <div className="arcade-page min-h-screen bg-background flex flex-col items-center">
       <div className="w-full max-w-sm flex flex-col items-center px-4 pt-4 pb-8" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
-        <div className="w-full flex items-center justify-between mb-4">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-6">
           <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }}>
             <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
           </Button>
-          <h1 className="font-display font-bold text-foreground">Word Ladder</h1>
+          <GameArtwork gameId="word-ladder" className="arcade-header-art" /><h1 className="font-display font-bold text-foreground">Word Ladder</h1>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Flame className={`w-4 h-4 ${streak.streak > 0 ? "text-orange-500" : ""}`} />
             {streak.streak}
@@ -179,7 +180,7 @@ const WordLadderGame = () => {
         </div>
 
         <motion.div
-          className="grid grid-rows-6 gap-1.5 mb-5"
+          className="grid w-full max-w-80 grid-rows-6 gap-1.5 mb-5"
           animate={shake ? { x: [0, -8, 8, -8, 8, 0] } : {}}
           transition={{ duration: 0.35 }}
         >
@@ -188,7 +189,7 @@ const WordLadderGame = () => {
               {row.letters.map((letter, j) => (
                 <div
                   key={j}
-                  className={`w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-md border-2 font-display font-bold text-xl uppercase ${
+                  className={`w-full aspect-square flex items-center justify-center rounded-md border-2 font-display font-bold text-xl uppercase ${
                     row.status ? STATUS_BG[row.status[j]] : letter.trim() ? "border-foreground/40 text-foreground" : "border-border text-foreground"
                   }`}
                 >
@@ -207,15 +208,17 @@ const WordLadderGame = () => {
                   const status = keyStatus[key];
                   const isSpecial = key === "ENTER" || key === "BACK";
                   return (
-                    <button
+                    <Button
+                      variant="ghost"
+                      aria-label={key === "BACK" ? t("portal.clearSearch") : key === "ENTER" ? t("wordLadder.start") : key}
                       key={key}
                       onClick={() => handleKey(key)}
-                      className={`h-11 rounded-md font-display font-semibold text-xs flex items-center justify-center active:scale-95 transition ${
-                        isSpecial ? "px-3 bg-muted text-foreground" : "w-8"
+                      className={`h-11 min-w-0 flex-1 px-0 rounded-md font-display font-semibold text-xs flex items-center justify-center active:scale-95 transition ${
+                        isSpecial ? "flex-[1.4] bg-muted text-foreground" : ""
                       } ${!isSpecial && status ? STATUS_BG[status] : !isSpecial ? "bg-card border border-border text-foreground" : ""}`}
                     >
                       {key === "BACK" ? <Delete className="w-4 h-4" /> : key === "ENTER" ? <CornerDownLeft className="w-4 h-4" /> : key}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -264,10 +267,10 @@ const WordLadderGame = () => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
           >
-            <div className="max-w-sm w-full text-center text-white space-y-5">
+            <div className="max-w-sm w-full text-center text-foreground space-y-5">
               <WordLadderGlyph />
               <h1 className="text-2xl font-display font-bold">Word Ladder</h1>
-              <p className="text-sm text-white/70">{t("wordLadder.intro")}</p>
+              <p className="text-sm text-muted-foreground">{t("wordLadder.intro")}</p>
               <Button
                 size="lg"
                 className="w-full font-bold"

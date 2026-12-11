@@ -209,3 +209,74 @@
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
+
+/* Shared arcade presentation */
+@layer base {
+  :root {
+    --arcade-ink: 225 19% 6%;
+    --arcade-paper: 210 30% 97%;
+    --arcade-sky: 199 85% 66%;
+    --arcade-sky-deep: 198 72% 34%;
+    --arcade-terrain: 155 38% 29%;
+    --arcade-terrain-edge: 153 63% 59%;
+    --arcade-water: 195 64% 23%;
+    --arcade-fruit-background: 165 35% 94%;
+    --arcade-fruit-ink: 163 45% 17%;
+    --gradient-art: linear-gradient(145deg, hsl(var(--muted)), hsl(var(--background)));
+    --gradient-featured-shade: linear-gradient(90deg, hsl(var(--background) / .98) 0%, hsl(var(--background) / .85) 30%, hsl(var(--background) / .1) 80%);
+    --shadow-art: 0 14px 24px hsl(var(--arcade-ink) / .28);
+    --radius: .5rem;
+  }
+  html { scroll-behavior: smooth; }
+  body { letter-spacing: 0; }
+  button, a, input { -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; }
+  ::selection { background: hsl(var(--primary) / .3); color: hsl(var(--foreground)); }
+}
+@layer components {
+  .portal-page { max-width: 1200px; margin-inline: auto; }
+  .portal-header { border-bottom: 1px solid hsl(var(--border)); }
+  .portal-featured { border-radius: 8px; background: hsl(var(--card)); }
+  .game-artwork { --art-color: var(--game-cyan); position: relative; isolation: isolate; overflow: hidden; background: var(--gradient-art); color: hsl(var(--art-color)); }
+  .game-tone-cyan { --art-color: var(--game-cyan); }
+  .game-tone-pink { --art-color: var(--game-pink); }
+  .game-tone-green { --art-color: var(--game-green); }
+  .game-tone-red { --art-color: var(--game-red); }
+  .game-tone-yellow { --art-color: var(--game-yellow); }
+  .game-artwork-grid { position: absolute; inset: 0; opacity: .45; background-image: linear-gradient(hsl(var(--art-color) / .09) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--art-color) / .09) 1px, transparent 1px); background-size: 28px 28px; transform: perspective(500px) rotateX(12deg) scale(1.12); }
+  .game-artwork::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-bottom: 2px solid hsl(var(--art-color) / .6); }
+  .game-artwork-image { position: absolute; width: 83%; height: 90%; inset: 4% 8.5% 6%; object-fit: contain; filter: drop-shadow(var(--shadow-art)); transition: transform .3s ease; }
+  .portal-game:hover .game-artwork-image { transform: scale(1.06) translateY(-3px); }
+  .portal-game { transition: border-color .2s, transform .2s; }
+  .portal-game:hover { border-color: hsl(var(--primary) / .65); transform: translateY(-3px); }
+  .game-artwork-symbol { position: absolute; inset: 0; display: grid; place-items: center; }
+  .game-artwork-scene { width: 95%; height: 95%; }
+  .game-artwork-icon { position: absolute; width: 22%; height: 22%; background: hsl(var(--background)); border-radius: 6px; padding: 5px; box-shadow: var(--shadow-art); }
+  .portal-featured-art { position: absolute; inset: 0; }
+  .portal-featured-art .game-artwork-image { inset: 4% 1% 4% auto; width: 58%; height: 92%; }
+  .portal-featured-shade { position: absolute; inset: 0; z-index: 1; background: var(--gradient-featured-shade); }
+  .bottom-navigation { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .arcade-screen { background: hsl(var(--background)); color: hsl(var(--foreground)); }
+  .arcade-menu { background: hsl(var(--background)) !important; color: hsl(var(--foreground)); touch-action: pan-y; padding-top: calc(4rem + env(safe-area-inset-top)); }
+  .arcade-menu-content { max-width: 440px; }
+  .arcade-menu-art { width: 100%; height: 190px; margin-bottom: 24px; border-radius: 8px; flex-shrink: 0; }
+  .arcade-menu-content > h1, .arcade-menu-content h1 { letter-spacing: 0; line-height: 1.15; }
+  .arcade-menu-content > p { line-height: 1.7; }
+  .arcade-menu-content button { min-height: 44px; }
+  .arcade-menu-content > div:last-child { border-color: hsl(var(--border)); }
+  .arcade-back { z-index: 40 !important; }
+  .arcade-back button { color: hsl(var(--foreground)); background: hsl(var(--background) / .85); border: 1px solid hsl(var(--border)); backdrop-filter: blur(8px); }
+  .arcade-header-art { width: 96px; height: 70px; border-radius: 6px; flex-shrink: 0; }
+  .arcade-page > header { background: hsl(var(--card) / .6); }
+}
+@media (max-width: 639px) {
+  .portal-featured-art .game-artwork-image { width: 78%; height: 72%; inset: 0 -7% auto auto; opacity: .5; }
+  .portal-featured-shade { background: linear-gradient(0deg, hsl(var(--background)), hsl(var(--background) / .35)); }
+  .arcade-menu-art { height: 150px; margin-bottom: 18px; }
+  .arcade-menu-content { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

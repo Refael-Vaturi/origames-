@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -250,7 +251,7 @@ const CyberShieldGame = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden select-none touch-none">
+    <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas
         ref={canvasRef}
         className="absolute inset-0"
@@ -259,8 +260,8 @@ const CyberShieldGame = () => {
         onPointerLeave={() => (hoverCellRef.current = null)}
       />
 
-      <div className="absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
-        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-white/80 hover:text-white">
+      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/80 hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
       </div>
@@ -268,7 +269,7 @@ const CyberShieldGame = () => {
       {phase === "playing" && !ui.waveActive && !selectedTower && (
         <div className="absolute right-3 z-20" style={{ top: `calc(3.5rem + ${safeArea.top}px)` }}>
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Button size="sm" className="bg-gradient-to-r from-sky-500 to-emerald-500 text-white font-bold" onClick={handleStartWave}>
+            <Button size="sm" className="bg-gradient-to-r from-sky-500 to-emerald-500 text-foreground font-bold" onClick={handleStartWave}>
               <Play className="w-4 h-4 mr-1" /> {tf("cyberShield.startWave", { wave: ui.wave })}
             </Button>
           </motion.div>
@@ -281,10 +282,10 @@ const CyberShieldGame = () => {
           style={{ paddingBottom: `calc(0.75rem + ${safeArea.bottom}px)` }}
         >
           {selectedTower && (
-            <div className="pointer-events-auto bg-black/80 backdrop-blur rounded-2xl p-3 text-white text-sm w-full max-w-xs">
+            <div className="pointer-events-auto bg-black/80 backdrop-blur rounded-2xl p-3 text-foreground text-sm w-full max-w-xs">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-bold">{TOWER_STATS[selectedTower.type].name} · Lv{selectedTower.level + 1}</span>
-                <button className="text-white/50 text-xs" onClick={() => setSelectedTowerId(null)}>
+                <button className="text-muted-foreground text-xs" onClick={() => setSelectedTowerId(null)}>
                   ✕
                 </button>
               </div>
@@ -292,7 +293,7 @@ const CyberShieldGame = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="flex-1 border-white/30 text-white"
+                  className="flex-1 border-border text-foreground"
                   disabled={selectedTower.level >= 4 || ui.dataBits < TOWER_STATS[selectedTower.type].upgradeCost(selectedTower.level)}
                   onClick={doUpgrade}
                 >
@@ -318,7 +319,7 @@ const CyberShieldGame = () => {
                   disabled={!affordable}
                   className={`w-16 h-16 rounded-xl flex flex-col items-center justify-center transition ${
                     active ? "ring-2 ring-white bg-white/20" : "bg-white/10"
-                  } ${affordable ? "text-white active:bg-white/20" : "text-white/30"}`}
+                  } ${affordable ? "text-foreground active:bg-white/20" : "text-foreground/30"}`}
                 >
                   <Icon className="w-5 h-5 mb-0.5" style={{ color: affordable ? stats.color : undefined }} />
                   <span className="text-[10px] font-bold">{stats.cost}</span>
@@ -335,7 +336,7 @@ const CyberShieldGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{
               background: "#050a08",
               backgroundImage:
@@ -343,22 +344,23 @@ const CyberShieldGame = () => {
               backgroundSize: "22px 22px",
             }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8">
+              <GameArtwork gameId="cyber-shield" className="arcade-menu-art" priority />
               <p className="font-mono text-[11px] text-emerald-400/70">{"> initializing_defense_grid..."}</p>
               <div className="flex items-center gap-4 mt-3">
                 <CyberShieldGlyph className="w-16 h-[70px] shrink-0" />
                 <div>
-                  <h1 className="text-3xl font-display font-bold text-white leading-tight">Cyber Shield</h1>
+                  <h1 className="text-3xl font-display font-bold text-foreground leading-tight">Cyber Shield</h1>
                   <p className="font-mono text-[11px] text-sky-400/80 mt-0.5">[ TOWER DEFENSE ]</p>
                 </div>
               </div>
 
-              <p className="text-sm text-white/60 mt-4">
+              <p className="text-sm text-muted-foreground mt-4">
                 {isFirstVisit ? t("cyberShield.intro") : t("cyberShield.tagline")}
               </p>
 
-              <div className="flex items-center gap-2 text-xs text-white/50 mt-4 font-mono">
-                <Trophy className="w-4 h-4 text-amber-400" /> {t("arcade.bestLabel")}: {best}
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4 font-mono">
+                <Trophy className="w-4 h-4 text-game-yellow" /> {t("arcade.bestLabel")}: {best}
               </div>
 
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="mt-6">
@@ -383,7 +385,7 @@ const CyberShieldGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{
               background: "#050a08",
               backgroundImage:
@@ -391,8 +393,8 @@ const CyberShieldGame = () => {
               backgroundSize: "22px 22px",
             }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8 text-center">
-              <p className="font-mono text-[11px] text-rose-400/80">{"> connection_terminated"}</p>
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8 text-center">
+              <p className="font-mono text-[11px] text-game-red/80">{"> connection_terminated"}</p>
               <motion.div
                 className="mx-auto mt-2"
                 initial={{ scale: 0.5, rotate: -15 }}
@@ -402,7 +404,7 @@ const CyberShieldGame = () => {
                 <CyberShieldGlyph className="w-14 h-[62px] opacity-60" />
               </motion.div>
               <h2 className="text-2xl font-display font-bold mt-2">{t("cyberShield.gameOver")}</h2>
-              <p className="text-xs text-white/50 font-mono">{tf("cyberShield.survivedToWave", { wave: finalWave })}</p>
+              <p className="text-xs text-muted-foreground font-mono">{tf("cyberShield.survivedToWave", { wave: finalWave })}</p>
               <div className="text-5xl font-display font-black tabular-nums text-emerald-400 mt-1">
                 {finalScore}
               </div>
@@ -410,14 +412,14 @@ const CyberShieldGame = () => {
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-semibold mt-2"
+                  className="flex items-center justify-center gap-1.5 text-game-yellow text-sm font-semibold mt-2"
                 >
                   <Sparkles className="w-4 h-4" /> {t("arcade.newBest")}
                 </motion.div>
               )}
               <div className="flex gap-2 mt-5">
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button variant="outline" className="w-full border-white/30 text-white" onClick={submitToLeaderboard}>
+                  <Button variant="outline" className="w-full border-border text-foreground" onClick={submitToLeaderboard}>
                     {t("arcade.submitScore")}
                   </Button>
                 </motion.div>

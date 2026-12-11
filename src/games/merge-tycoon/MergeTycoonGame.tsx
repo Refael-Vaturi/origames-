@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -176,11 +177,11 @@ const MergeTycoonGame = () => {
   const canAfford = ui.currency >= cost;
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden select-none touch-none">
+    <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas ref={canvasRef} className="absolute inset-0" onPointerDown={handlePointerDown} />
 
-      <div className="absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
-        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-white/80 hover:text-white">
+      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/80 hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
       </div>
@@ -197,8 +198,8 @@ const MergeTycoonGame = () => {
               onClick={handleBuy}
               className={`font-bold shadow-lg ${
                 canAfford
-                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
-                  : "bg-white/10 text-white/40"
+                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-foreground"
+                  : "bg-white/10 text-muted-foreground"
               }`}
             >
               <PlusCircle className="w-4 h-4 mr-1.5" /> {t("mergeTycoon.buyStand")} (${cost})
@@ -213,26 +214,27 @@ const MergeTycoonGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "linear-gradient(180deg, #1a1206 0%, #0b0803 60%)" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8">
+              <GameArtwork gameId="merge-tycoon" className="arcade-menu-art" priority />
               <MergeTycoonGlyph className="w-32 h-[76px] mx-auto" />
               <h1 className="text-4xl font-display font-black text-center -mt-2">
                 <span className="text-amber-300">Merge</span> <span className="text-orange-500">Tycoon</span>
               </h1>
-              <p className="text-sm text-white/60 text-center mt-3">
+              <p className="text-sm text-muted-foreground text-center mt-3">
                 {isFirstVisit ? t("mergeTycoon.intro") : t("mergeTycoon.tagline")}
               </p>
 
-              <div className="flex items-center justify-center gap-2 text-xs text-white/50 mt-4">
-                <Trophy className="w-4 h-4 text-amber-400" /> {t("arcade.bestLabel")}: ${best}
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-4">
+                <Trophy className="w-4 h-4 text-game-yellow" /> {t("arcade.bestLabel")}: ${best}
               </div>
 
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="mt-6">
                 <Button
                   size="lg"
-                  className="w-full bg-orange-500 hover:bg-orange-400 text-white font-display font-bold text-base shadow-[0_0_40px_rgba(251,146,60,0.4)]"
+                  className="w-full bg-orange-500 hover:bg-orange-400 text-foreground font-display font-bold text-base shadow-[0_0_40px_rgba(251,146,60,0.4)]"
                   onClick={startGame}
                 >
                   {t("mergeTycoon.start")}
@@ -251,10 +253,10 @@ const MergeTycoonGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "linear-gradient(180deg, #1a1206 0%, #0b0803 60%)" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8 text-center">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8 text-center">
               <motion.div
                 className="mx-auto"
                 initial={{ scale: 0.5, rotate: -15 }}
@@ -271,19 +273,19 @@ const MergeTycoonGame = () => {
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-semibold mt-2"
+                  className="flex items-center justify-center gap-1.5 text-game-yellow text-sm font-semibold mt-2"
                 >
                   <Sparkles className="w-4 h-4" /> {t("arcade.newBest")}
                 </motion.div>
               )}
               <div className="flex gap-2 mt-5">
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button variant="outline" className="w-full border-white/30 text-white" onClick={submitToLeaderboard}>
+                  <Button variant="outline" className="w-full border-border text-foreground" onClick={submitToLeaderboard}>
                     {t("arcade.submitScore")}
                   </Button>
                 </motion.div>
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button className="w-full bg-orange-500 hover:bg-orange-400 text-white font-bold" onClick={startGame}>
+                  <Button className="w-full bg-orange-500 hover:bg-orange-400 text-foreground font-bold" onClick={startGame}>
                     {t("arcade.retry")}
                   </Button>
                 </motion.div>

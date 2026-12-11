@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -193,11 +194,11 @@ const VelocityDriftGame = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden select-none touch-none">
+    <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas ref={canvasRef} className="absolute inset-0" />
 
-      <div className="absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
-        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-white/80 hover:text-white">
+      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/80 hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
       </div>
@@ -212,7 +213,7 @@ const VelocityDriftGame = () => {
               onPointerDown={() => setSteer(-1)}
               onPointerUp={() => setSteer(0)}
               onPointerLeave={() => setSteer(0)}
-              className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-white active:bg-white/20"
+              className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-foreground active:bg-white/20"
             >
               <ChevronLeft className="w-8 h-8" />
             </button>
@@ -220,7 +221,7 @@ const VelocityDriftGame = () => {
               onPointerDown={() => setSteer(1)}
               onPointerUp={() => setSteer(0)}
               onPointerLeave={() => setSteer(0)}
-              className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-white active:bg-white/20"
+              className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-foreground active:bg-white/20"
             >
               <ChevronRight className="w-8 h-8" />
             </button>
@@ -230,7 +231,7 @@ const VelocityDriftGame = () => {
               onPointerDown={() => setNitro(true)}
               onPointerUp={() => setNitro(false)}
               onPointerLeave={() => setNitro(false)}
-              className="w-16 h-16 rounded-2xl bg-cyan-500/20 backdrop-blur flex items-center justify-center text-cyan-300 active:bg-cyan-500/30"
+              className="w-16 h-16 rounded-2xl bg-cyan-500/20 backdrop-blur flex items-center justify-center text-game-cyan active:bg-cyan-500/30"
             >
               <Zap className="w-7 h-7" />
             </button>
@@ -252,41 +253,42 @@ const VelocityDriftGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{
               background: "#0d0a12",
               backgroundImage:
                 "repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 26px)",
             }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8">
+              <GameArtwork gameId="velocity-drift" className="arcade-menu-art" priority />
               <VelocityDriftGlyph className="w-full h-20" />
               <h1
                 className="text-4xl font-display font-black italic -mt-1"
                 style={{ transform: "skewX(-4deg)" }}
               >
-                <span className="text-rose-400">Velocity</span>{" "}
-                <span className="text-cyan-300">Drift</span>
+                <span className="text-game-red">Velocity</span>{" "}
+                <span className="text-game-cyan">Drift</span>
               </h1>
-              <p className="text-sm text-white/60 mt-3">
+              <p className="text-sm text-muted-foreground mt-3">
                 {isFirstVisit ? t("velocityDrift.intro") : t("velocityDrift.tagline")}
               </p>
 
-              <div className="flex items-center gap-2 text-xs text-white/50 mt-4">
-                <Trophy className="w-4 h-4 text-amber-400" /> {t("arcade.bestLabel")}: {best}
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
+                <Trophy className="w-4 h-4 text-game-yellow" /> {t("arcade.bestLabel")}: {best}
               </div>
 
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="mt-6">
                 <Button
                   size="lg"
-                  className="w-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-base shadow-[0_0_40px_rgba(244,63,94,0.4)]"
+                  className="w-full font-display font-bold text-base"
                   onClick={startGame}
                 >
                   {t("velocityDrift.start")}
                 </Button>
               </motion.div>
 
-              <div className="mt-6 border-t border-white/10 pt-4">
+              <div className="mt-6 border-t border-border pt-4">
                 <ArcadeLeaderboard gameId="velocity_drift" currentUserId={userId} refreshKey={refreshKey} />
               </div>
             </div>
@@ -298,14 +300,14 @@ const VelocityDriftGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{
               background: "#0d0a12",
               backgroundImage:
                 "repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 26px)",
             }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8 text-center">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8 text-center">
               <motion.div
                 initial={{ scale: 0.5, rotate: -15 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -314,31 +316,31 @@ const VelocityDriftGame = () => {
                 <VelocityDriftGlyph className="w-full h-16" />
               </motion.div>
               <h2 className="text-2xl font-display font-bold">{t("velocityDrift.gameOver")}</h2>
-              <div className="text-5xl font-display font-black italic tabular-nums text-rose-400 mt-1">
+              <div className="text-5xl font-display font-black italic tabular-nums text-game-red mt-1">
                 {finalScore}
               </div>
               {finalScore >= best && finalScore > 0 && (
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-semibold mt-2"
+                  className="flex items-center justify-center gap-1.5 text-game-yellow text-sm font-semibold mt-2"
                 >
                   <Sparkles className="w-4 h-4" /> {t("arcade.newBest")}
                 </motion.div>
               )}
               <div className="flex gap-2 mt-5">
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button variant="outline" className="w-full border-white/30 text-white" onClick={submitToLeaderboard}>
+                  <Button variant="outline" className="w-full border-border text-foreground" onClick={submitToLeaderboard}>
                     {t("arcade.submitScore")}
                   </Button>
                 </motion.div>
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button className="w-full bg-rose-500 hover:bg-rose-400 text-white font-bold" onClick={startGame}>
+                  <Button className="w-full font-display font-bold text-base" onClick={startGame}>
                     {t("arcade.retry")}
                   </Button>
                 </motion.div>
               </div>
-              <div className="mt-5 border-t border-white/10 pt-4">
+              <div className="mt-5 border-t border-border pt-4">
                 <ArcadeLeaderboard gameId="velocity_drift" currentUserId={userId} refreshKey={refreshKey} />
               </div>
             </div>

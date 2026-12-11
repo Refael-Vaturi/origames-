@@ -1,3 +1,4 @@
+import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -209,11 +210,11 @@ const RhythmBladeGame = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden select-none touch-none">
+    <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas ref={canvasRef} className="absolute inset-0" onPointerDown={onPointerDown} onPointerUp={onPointerUp} />
 
-      <div className="absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
-        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-white/80 hover:text-white">
+      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+        <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/80 hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
       </div>
@@ -224,35 +225,36 @@ const RhythmBladeGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "radial-gradient(circle at 50% 32%, #1e0a2e 0%, #050208 70%)" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8 text-center">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8 text-center">
+              <GameArtwork gameId="rhythm-blade" className="arcade-menu-art" priority />
               <div className="relative mx-auto w-40 h-40 mb-1">
                 <RhythmBladeGlyph className="w-full h-full" />
               </div>
-              <h1 className="text-4xl font-display font-black text-white -mt-4">Rhythm Blade</h1>
-              <p className="text-[11px] tracking-[0.3em] uppercase text-fuchsia-300/70 font-display mt-1">Beat Slicer</p>
+              <h1 className="text-4xl font-display font-black text-foreground -mt-4">Rhythm Blade</h1>
+              <p className="text-[11px] tracking-[0.3em] uppercase text-game-pink/70 font-display mt-1">Beat Slicer</p>
 
-              <p className="text-sm text-white/60 mt-4">
+              <p className="text-sm text-muted-foreground mt-4">
                 {isFirstVisit ? t("rhythmBlade.intro") : t("rhythmBlade.tagline")}
               </p>
 
-              <div className="flex items-center justify-center gap-2 text-xs text-white/50 mt-3">
-                <Trophy className="w-4 h-4 text-amber-400" /> {t("arcade.bestLabel")}: {best}
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-3">
+                <Trophy className="w-4 h-4 text-game-yellow" /> {t("arcade.bestLabel")}: {best}
               </div>
 
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="mt-6">
                 <Button
                   size="lg"
-                  className="w-full bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-display font-bold text-base shadow-[0_0_40px_rgba(217,70,239,0.4)]"
+                  className="w-full font-display font-bold text-base"
                   onClick={startGame}
                 >
                   {t("rhythmBlade.start")}
                 </Button>
               </motion.div>
 
-              <div className="mt-6 border-t border-white/10 pt-4">
+              <div className="mt-6 border-t border-border pt-4">
                 <ArcadeLeaderboard gameId="rhythm_blade" currentUserId={userId} refreshKey={refreshKey} />
               </div>
             </div>
@@ -264,10 +266,10 @@ const RhythmBladeGame = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 overflow-y-auto p-5"
+            className="arcade-menu absolute inset-0 z-30 overflow-y-auto p-5"
             style={{ background: "radial-gradient(circle at 50% 32%, #1e0a2e 0%, #050208 70%)" }}
           >
-            <div className="max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-white py-8 text-center">
+            <div className="arcade-menu-content max-w-sm w-full mx-auto min-h-full flex flex-col justify-center text-foreground py-8 text-center">
               <motion.div
                 className="mx-auto w-24 h-24"
                 initial={{ scale: 0.5, rotate: -15 }}
@@ -277,32 +279,32 @@ const RhythmBladeGame = () => {
                 <RhythmBladeGlyph className="w-full h-full opacity-70" />
               </motion.div>
               <h2 className="text-2xl font-display font-bold -mt-2">{t("rhythmBlade.gameOver")}</h2>
-              <div className="text-5xl font-display font-black tabular-nums text-fuchsia-300 mt-1">
+              <div className="text-5xl font-display font-black tabular-nums text-game-pink mt-1">
                 {finalScore}
               </div>
-              <div className="text-xs text-white/60 mt-1">{tf("rhythmBlade.maxCombo", { combo: finalCombo })}</div>
+              <div className="text-xs text-muted-foreground mt-1">{tf("rhythmBlade.maxCombo", { combo: finalCombo })}</div>
               {finalScore >= best && finalScore > 0 && (
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-semibold mt-2"
+                  className="flex items-center justify-center gap-1.5 text-game-yellow text-sm font-semibold mt-2"
                 >
                   <Sparkles className="w-4 h-4" /> {t("arcade.newBest")}
                 </motion.div>
               )}
               <div className="flex gap-2 mt-5">
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button variant="outline" className="w-full border-white/30 text-white" onClick={submitToLeaderboard}>
+                  <Button variant="outline" className="w-full border-border text-foreground" onClick={submitToLeaderboard}>
                     {t("arcade.submitScore")}
                   </Button>
                 </motion.div>
                 <motion.div className="flex-1" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                  <Button className="w-full bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold" onClick={startGame}>
+                  <Button className="w-full font-display font-bold text-base" onClick={startGame}>
                     {t("arcade.retry")}
                   </Button>
                 </motion.div>
               </div>
-              <div className="mt-5 border-t border-white/10 pt-4">
+              <div className="mt-5 border-t border-border pt-4">
                 <ArcadeLeaderboard gameId="rhythm_blade" currentUserId={userId} refreshKey={refreshKey} />
               </div>
             </div>
@@ -311,7 +313,7 @@ const RhythmBladeGame = () => {
       </AnimatePresence>
 
       {phase === "playing" && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 text-white/40 text-xs pointer-events-none">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 text-muted-foreground text-xs pointer-events-none">
           {t("rhythmBlade.hint")}
         </div>
       )}
