@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797174477302,
+      "tag": "0000_restrict_selected_profile_settings_storage_access",
+      "breakpoints": true
+    }
+  ]
+}
