@@ -107,6 +107,7 @@ export const guides: Guide[] = [
       { q: "Do I need to know geography already?", a: "No. Most players start by guessing continents and get to city-level accuracy within a few dozen rounds." },
       { q: "Is the city name hidden before I guess?", a: "Yes, deliberately. Nothing on screen names the location until your answer is locked." },
       { q: "Are the locations real places?", a: "Yes, all rounds use real cities and real street-level imagery." },
+      { q: "Is CityFind made by Google?", a: "No. CityFind is an independent Ori Games title. It displays map and street-level imagery through the Google Maps Platform under Google's terms, but it is not made, sponsored or endorsed by Google." },
     ],
   },
   {

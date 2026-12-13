@@ -12,6 +12,44 @@ import { faqs } from "./src/content/faq";
 
 const SITE = "https://origames.lovable.app";
 
+// English strings from the app's translation table, read as text so the
+// config does not have to import React code.
+const translations = (): Record<string, string> => {
+  const src = fs.readFileSync(path.resolve(__dirname, "src/contexts/LanguageContext.tsx"), "utf8");
+  const out: Record<string, string> = {};
+  for (const m of src.matchAll(/^\s*"([\w.-]+)":\s*\{\s*en:\s*"((?:[^"\\]|\\.)*)"/gm)) {
+    try {
+      out[m[1]] = JSON.parse(`"${m[2]}"`);
+    } catch {
+      // skip an entry that is not a plain string literal
+    }
+  }
+  return out;
+};
+
+// Pulls the headings, paragraphs and list items out of a page component's JSX,
+// with t("key") calls replaced by their English text.
+const pageText = (file: string, tr: Record<string, string>) => {
+  let src = fs.readFileSync(path.resolve(__dirname, file), "utf8");
+  src = src.slice(src.indexOf("return ("));
+  src = src.replace(/\{\s*t\("([^"]+)"\)\s*\}/g, (_, k: string) => esc(tr[k] ?? ""));
+  const parts: string[] = [];
+  for (const m of src.matchAll(/<(h1|h2|h3|p|li)\b[^>]*>([\s\S]*?)<\/(h1|h2|h3|p|li)>/g)) {
+    const text = m[2]
+      .replace(/<a\b[^>]*?href="([^"]+)"[^>]*>/g, "\u0000$1\u0001")
+      .replace(/<\/a>/g, "\u0002")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\u0000([^\u0001]*)\u0001/g, '<a href="$1">')
+      .replace(/\u0002/g, "</a>")
+      .replace(/\{"\s*"\}/g, " ")
+      .replace(/\{[^{}]*\}/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text) parts.push(`<${m[1]}>${text}</${m[1]}>`);
+  }
+  return parts.join("\n");
+};
+
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -42,7 +80,50 @@ const gameList = () =>
 
 type Page = { route: string; title: string; description: string; body: string };
 
-const pages = (): Page[] => [
+// Game routes get their own short page (not a copy of the guide) linking to the guide.
+const gameBody = (g: Guide) => `
+<article>
+<h1>Play ${esc(g.title)} free online</h1>
+<p><strong>${esc(g.tagline)}</strong></p>
+<p>${esc(g.intro[0])}</p>
+<h2>Quick start</h2>
+${list(g.howToPlay.slice(0, 3), "ol")}
+<p>No download needed: ${esc(g.title)} runs in the browser on phone, tablet and desktop. For full rules, strategy and answers to common questions, read the <a href="/guides/${g.slug}">complete ${esc(g.title)} guide</a>.</p>
+<h2>More games on Ori Games</h2>
+<ul>${guides
+  .filter((o) => o.slug !== g.slug)
+  .slice(0, 6)
+  .map((o) => `<li><a href="${o.playPath}">${esc(o.title)}</a>: ${esc(o.tagline)}</li>`)
+  .join("")}</ul>
+</article>`;
+
+const pages = (): Page[] => {
+  const tr = translations();
+  return [
+  {
+    route: "/about",
+    title: "About Ori Games",
+    description: "What Ori Games is: a free, family-friendly portal of original browser games in 20 languages.",
+    body: pageText("src/pages/About.tsx", tr),
+  },
+  {
+    route: "/contact",
+    title: "Contact Ori Games",
+    description: "Get in touch with the Ori Games team: questions, feedback, bug reports and partnership requests.",
+    body: pageText("src/pages/ContactUs.tsx", tr),
+  },
+  {
+    route: "/privacy-policy",
+    title: "Privacy Policy — Ori Games",
+    description: "How Ori Games collects, uses and protects your data, including cookies and advertising.",
+    body: pageText("src/pages/PrivacyPolicy.tsx", tr),
+  },
+  {
+    route: "/terms",
+    title: "Terms of Service — Ori Games",
+    description: "The terms that apply when you use Ori Games.",
+    body: pageText("src/pages/TermsOfService.tsx", tr),
+  },
   {
     route: "/",
     title: "Ori Games — Free Online Multiplayer Games for Everyone",
@@ -82,9 +163,10 @@ ${faqs.slice(0, 4).map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n
       route: g.playPath,
       title: `${g.title} — Play Free Online | Ori Games`,
       description: g.tagline,
-      body: guideBody(g),
+      body: gameBody(g),
     })),
-];
+  ];
+};
 
 const render = (template: string, p: Page) => {
   const url = SITE + (p.route === "/" ? "/" : p.route);
