@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -58,6 +58,7 @@ import TermsOfService from "./pages/TermsOfService";
 import Guides from "./pages/Guides";
 import GuideDetail from "./pages/GuideDetail";
 import FAQ from "./pages/FAQ";
+const OrifoeGame = lazy(() => import("./games/orifoe/OrifoeGame"));
 
 const queryClient = new QueryClient();
 
@@ -101,6 +102,14 @@ const App = () => {
               <Route path="/rope-swing" element={<RopeSwingGame />} />
               <Route path="/word-ladder" element={<WordLadderGame />} />
               <Route path="/daily-trivia" element={<DailyTriviaGame />} />
+              <Route
+                path="/orifoe"
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Loading…</div>}>
+                    <OrifoeGame />
+                  </Suspense>
+                }
+              />
 
               {/* Fake It Fast game routes */}
               <Route path="/fake-it-fast" element={<HomeScreen />} />

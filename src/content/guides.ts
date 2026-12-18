@@ -482,6 +482,41 @@ export const guides: Guide[] = [
       { q: "Is there an ending?", a: "No fixed ending; the goal is total earned and upgrade completion." },
     ],
   },
+  {
+    slug: "orifoe",
+    title: "ORIFOE",
+    playPath: "/orifoe",
+    category: "Action",
+    tagline: "3D battle royale against 29 bots: drop in, gather materials, build, and outlast the shrinking storm.",
+    updated: "2026-12-18",
+    intro: [
+      "ORIFOE is a third-person battle royale that runs entirely in the browser. Thirty players, you and 29 computer-controlled opponents, ride a drop plane across a low-poly island. You choose when to jump, glide down to a town or a quiet hillside, and start with nothing but a pickaxe. Weapons, healing items and chests are scattered across houses and open ground, and every match lays the loot out differently.",
+      "The island shrinks as the match goes on. A violet storm closes in over six phases, each one faster and more damaging than the last, and its damage goes straight to health, ignoring shields. Building is the other half of the game: you harvest wood, stone and metal from trees, rocks, cars and houses, then place walls, floors and ramps that start weak and grow stronger while they finish building. Win by being the last one standing.",
+    ],
+    howToPlay: [
+      "Click \"Board the plane\" and press Space to jump when the plane is over the area you want to land in.",
+      "Steer the fall with W, A, S and D. The glider opens on its own close to the ground.",
+      "Move with W, A, S and D, sprint with Shift, crouch with Ctrl and jump with Space. The mouse aims and the left button shoots or uses an item.",
+      "Press F for the pickaxe and hit trees, rocks, cars and walls to collect wood, stone and metal.",
+      "Press Q for a wall, Z for a floor and C for a ramp, then click to place it. T or the right mouse button changes the material.",
+      "Press E to open chests and pick up items, R to reload, and 1 to 5 to switch inventory slots. Right-click to aim down sights.",
+      "Press G while looking at a wall or floor you built to edit it: click tiles to cut a window or doorway, then press G again to confirm.",
+      "Stay inside the white circle on the minimap. The storm outside it deals damage every second.",
+    ],
+    tips: [
+      "Land away from the drop plane's path. Most bots jump early and fight in the first towns under the plane.",
+      "Collect materials before you need them. A full stack of wood lets you throw up a wall the moment someone starts shooting.",
+      "Wood builds fastest but is weakest. Stone and metal take much longer to reach full strength, so they suit a defensive spot you plan to hold.",
+      "Shield potions take five seconds to drink and medkits ten. Heal behind a wall, never in the open.",
+      "The storm ignores shields, and so does fall damage from more than three floors up. Rotate early in the later phases.",
+      "Bots react more slowly at long range. A sniper or assault rifle from cover beats running straight at them.",
+    ],
+    faq: [
+      { q: "Can I play ORIFOE on a phone?", a: "Not yet. The game needs a keyboard and a mouse, so play it on a computer." },
+      { q: "Are the other players real people?", a: "No. The other 29 players are computer-controlled bots with their own landing spots, looting and building, so every match is single-player." },
+      { q: "Is ORIFOE free?", a: "Yes. It is free to play in the browser with no download and no account." },
+    ],
+  },
 ];
 
 export const getGuide = (slug: string) => guides.find((g) => g.slug === slug);

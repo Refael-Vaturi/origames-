@@ -27,6 +27,7 @@ export const gameCatalog = [
   { id: 'daily-trivia', name: 'Daily Trivia', category: 'puzzle', tone: 'yellow', descriptionKey: 'dailyTrivia.intro' },
   { id: 'color-identify', name: 'Identify the Color', category: 'puzzle', image: color, tone: 'pink', descriptionKey: 'portal.colorDesc' },
   { id: 'clicker', name: 'Clicker', category: 'action', image: clicker, tone: 'yellow', descriptionKey: 'portal.clickerDesc' },
+  { id: 'orifoe', name: 'ORIFOE', category: 'action', tone: 'pink', descriptionKey: 'orifoe.tagline' },
 ] as const;
 export type CatalogGame = typeof gameCatalog[number];
 export function findGames(query: string, category: GameCategory | 'all' = 'all') {
