@@ -59,6 +59,7 @@ import Guides from "./pages/Guides";
 import GuideDetail from "./pages/GuideDetail";
 import FAQ from "./pages/FAQ";
 const OrifoeGame = lazy(() => import("./games/orifoe/OrifoeGame"));
+const SlipperEscapeGame = lazy(() => import("./games/slipper-escape/SlipperEscapeGame"));
 
 const queryClient = new QueryClient();
 
@@ -107,6 +108,14 @@ const App = () => {
                 element={
                   <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Loading…</div>}>
                     <OrifoeGame />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/slipper-escape"
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Loading…</div>}>
+                    <SlipperEscapeGame />
                   </Suspense>
                 }
               />

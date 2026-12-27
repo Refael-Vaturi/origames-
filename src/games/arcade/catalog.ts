@@ -28,6 +28,7 @@ export const gameCatalog = [
   { id: 'color-identify', name: 'Identify the Color', category: 'puzzle', image: color, tone: 'pink', descriptionKey: 'portal.colorDesc' },
   { id: 'clicker', name: 'Clicker', category: 'action', image: clicker, tone: 'yellow', descriptionKey: 'portal.clickerDesc' },
   { id: 'orifoe', name: 'ORIFOE', category: 'action', tone: 'pink', descriptionKey: 'orifoe.tagline' },
+  { id: 'slipper-escape', name: 'Roach vs Slipper', category: 'action', tone: 'yellow', descriptionKey: 'slipperEscape.tagline' },
 ] as const;
 export type CatalogGame = typeof gameCatalog[number];
 export function findGames(query: string, category: GameCategory | 'all' = 'all') {

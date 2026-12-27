@@ -517,6 +517,39 @@ export const guides: Guide[] = [
       { q: "Is ORIFOE free?", a: "Yes. It is free to play in the browser with no download and no account." },
     ],
   },
+  {
+    slug: "slipper-escape",
+    title: "Roach vs Slipper",
+    playPath: "/slipper-escape",
+    category: "Action",
+    tagline: "A 3D chase across a cartoon house: you are a cockroach with 30 seconds to reach the hole before the slipper lands.",
+    updated: "2026-12-27",
+    intro: [
+      "Roach vs Slipper is a fast 3D escape game. You play a small, very determined cockroach, and the owner of the house is right behind you with a slipper in hand. Every level is a run through two to four rooms, such as a bedroom, a living room, a kitchen, a bathroom, a kids' room or a storeroom, and you have exactly 30 seconds to reach the glowing green hole in the far wall.",
+      "The slipper never lands without warning. Before every swing a red target appears on the floor, tracking where you are heading, and it locks in a moment before the strike. Change direction or dash out of the red zone and the slipper smacks the floor instead of you. Hiding under a table also protects you. The game has 100 levels in ten worlds, and each world adds something new: puddles that slow you down, robot vacuums that knock you back, double and triple strikes, power cuts where you only see what is close, glue traps, a grandmother with her own slipper, a giant slipper, and spray clouds that flip your controls.",
+    ],
+    howToPlay: [
+      "On a computer, move with the arrow keys or W, A, S and D, and dash with Space or Shift.",
+      "On a phone or tablet, drag a finger anywhere on the screen to move, and tap the dash button in the corner.",
+      "Run toward the green hole in the back wall of the last room. The bar at the top shows how far you have come and how close the slipper is.",
+      "When a red target appears on the floor, get out of it before it stops flashing. Dashing is the fastest way out.",
+      "Hide under tables to block a strike completely.",
+      "Finish faster for more stars. Each level gives up to three, and the next level unlocks when you escape.",
+    ],
+    tips: [
+      "The red target aims at where you are going, not where you are. A sharp turn just before it locks is usually enough.",
+      "Dash has a short cooldown, shown by the dash button filling up. Save it for the strike rather than using it to run faster.",
+      "Puddles slow you to half speed, and yellow glue to almost nothing. Only a dash gets you out of glue quickly.",
+      "Robot vacuums patrol back and forth on a fixed line. Wait for one to pass instead of trying to slip by its side.",
+      "In the spray worlds, a green cloud reverses your controls for about a second. Stop, then move deliberately.",
+      "Every level is checked to make sure it can be finished in time, so if you keep running out of time, look for a shorter route through the doorways.",
+    ],
+    faq: [
+      { q: "Does Roach vs Slipper work on phones?", a: "Yes. It has touch controls: drag to move and tap the dash button. It also works with a keyboard on a computer." },
+      { q: "Is my progress saved?", a: "Yes. Unlocked levels and stars are saved in your browser on that device." },
+      { q: "Is it scary or gross?", a: "No. It is a bright cartoon game. When the slipper wins, the cockroach is squashed in a burst of green confetti, and you try again." },
+    ],
+  },
 ];
 
 export const getGuide = (slug: string) => guides.find((g) => g.slug === slug);
