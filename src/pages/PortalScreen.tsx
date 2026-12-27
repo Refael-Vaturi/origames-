@@ -13,6 +13,7 @@ import AnnouncementBanner from '@/components/AnnouncementBanner';
 import BottomNav from '@/components/BottomNav';
 import GameArtwork from '@/components/GameArtwork';
 import { findGames, gameCatalog, type GameCategory } from '@/games/arcade/catalog';
+import { guides } from '@/content/guides';
 import logo from '@/assets/ori-games-logo.png';
 
 export default function PortalScreen() {
@@ -35,6 +36,7 @@ export default function PortalScreen() {
         <h1 className="font-display text-2xl font-bold text-foreground">Ori Games<span className="block text-xs font-medium text-muted-foreground">{t('portal.allGames')} · {gameCatalog.length}</span></h1>
       </Link>
       <div className="flex items-center gap-1">
+        <Button variant="ghost" size="sm" asChild><Link to="/guides"><BookOpen className="h-4 w-4" />{t('portal.guides')}</Link></Button>
         <LanguageSelector />
         {isAdmin && <Button variant="ghost" size="icon" aria-label={t('portal.admin')} onClick={() => navigate('/admin')}><ShieldCheck /></Button>}
         <Button variant="ghost" size="icon" aria-label={t('settings.title')} onClick={() => navigate('/settings')}><Settings /></Button>
@@ -75,6 +77,24 @@ export default function PortalScreen() {
       <section className="my-8 flex flex-wrap items-center justify-between gap-4 border-y border-border py-6">
         <div className="flex items-center gap-3"><BookOpen className="h-7 w-7 text-accent" /><div><h2 className="font-display font-bold">{t('portal.guides')}</h2><p className="mt-1 text-sm text-muted-foreground">{t('portal.guidesDescription')}</p></div></div>
         <Button variant="outline" asChild><Link to="/guides">{t('portal.guides')}<ArrowUpRight className="h-4 w-4" /></Link></Button>
+      </section>
+      <section className="mb-8 max-w-3xl" aria-labelledby="about-heading">
+        <h2 id="about-heading" className="font-display text-xl font-bold">{t('portal.aboutHeading')}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t('portal.aboutText1')}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t('portal.aboutText2')}</p>
+      </section>
+      <section className="mb-10" aria-labelledby="howto-heading">
+        <h2 id="howto-heading" className="font-display text-xl font-bold">{t('portal.howToHeading')}</h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {guides.map(g => <li key={g.slug} className="rounded-lg border border-border bg-card p-4">
+            <h3 className="font-display font-bold">{g.title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{g.tagline}</p>
+            <div className="mt-3 flex flex-wrap gap-4 text-sm">
+              <Link to={g.playPath} onClick={playClick} className="font-semibold text-primary hover:underline">{t('portal.playNow')}</Link>
+              <Link to={`/guides/${g.slug}`} className="text-muted-foreground hover:text-foreground hover:underline">{t('portal.howToPlay')}</Link>
+            </div>
+          </li>)}
+        </ul>
       </section>
       <footer className="flex flex-wrap justify-between gap-4 text-xs text-muted-foreground"><span>© {new Date().getFullYear()} Ori Games</span><div className="flex flex-wrap gap-x-4 gap-y-3">{[['/guides','portal.guides'],['/faq','portal.faq'],['/about','portal.about'],['/contact','portal.contact'],['/privacy-policy','portal.privacyPolicy'],['/terms','portal.terms']].map(([to,key])=><Link key={to} to={to} className="hover:text-primary">{t(key)}</Link>)}</div></footer>
     </main>
