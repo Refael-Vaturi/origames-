@@ -1,3 +1,5 @@
+import { useArcadePause } from "../arcade/useArcadePause";
+import ArcadePauseControls from "../arcade/ArcadePauseControls";
 import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,6 +38,7 @@ const WobbleRaceGame = () => {
   const wasKnockedRef = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("menu");
+  const { paused, pausedRef, pause, resume } = useArcadePause(phase === "playing");
   const [finalScore, setFinalScore] = useState(0);
   const [best, setBest] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -52,6 +55,7 @@ const WobbleRaceGame = () => {
 
   const startGame = useCallback(() => {
     playClick();
+    resume();
     markSeen();
     const s = createInitialState();
     s.best = best;
@@ -61,11 +65,12 @@ const WobbleRaceGame = () => {
     wasFallingRef.current = false;
     wasKnockedRef.current = false;
     setPhase("playing");
-  }, [best, markSeen]);
+  }, [best, markSeen, resume]);
 
   // Input: keyboard + tap
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (pausedRef.current || stateRef.current.phase !== "playing" || e.repeat) return;
       if (e.code === "Space" || e.code === "ArrowUp") {
         e.preventDefault();
         jump(stateRef.current);
@@ -111,7 +116,7 @@ const WobbleRaceGame = () => {
       lastTimeRef.current = time;
       const s = stateRef.current;
 
-      if (s.phase === "playing") {
+      if (s.phase === "playing" && !pausedRef.current) {
         update(s, dtMs / 1000);
 
         if (s.falling && !wasFallingRef.current) playError();
@@ -153,7 +158,7 @@ const WobbleRaceGame = () => {
   }, [best]);
 
   const handleTap = () => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || pausedRef.current) return;
     const before = stateRef.current.grounded;
     jump(stateRef.current);
     if (before) playWhoosh();
@@ -176,14 +181,16 @@ const WobbleRaceGame = () => {
 
   return (
     <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
-      <canvas ref={canvasRef} className="absolute inset-0" onPointerDown={handleTap} />
+      <canvas data-testid="wobble-race-canvas" ref={canvasRef} className="absolute inset-0" onPointerDown={handleTap} />
 
-      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+      {phase !== "playing" && <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
         <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/90 hover:text-foreground bg-black/20 hover:bg-black/30">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
-      </div>
+      </div>}
 
+      <ArcadePauseControls playing={phase === "playing"} paused={paused} onPause={pause} onResume={resume}
+        onRestart={startGame} onExit={() => navigate("/")} bottomInset={safeArea.bottom} />
       <AnimatePresence>
         {phase === "menu" && (
           <motion.div

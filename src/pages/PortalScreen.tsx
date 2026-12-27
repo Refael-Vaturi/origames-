@@ -32,7 +32,7 @@ export default function PortalScreen() {
     <header className="portal-header flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <Link to="/" className="flex items-center gap-3 shrink-0" aria-label="Ori Games">
         <img src={logo} alt="" className="h-12 w-12 object-contain" />
-        <h1 className="font-display text-2xl font-bold text-foreground">Ori Games<span className="block text-xs font-medium text-muted-foreground">{t('portal.allGames')} · 15</span></h1>
+        <h1 className="font-display text-2xl font-bold text-foreground">Ori Games<span className="block text-xs font-medium text-muted-foreground">{t('portal.allGames')} · {gameCatalog.length}</span></h1>
       </Link>
       <div className="flex items-center gap-1">
         <LanguageSelector />

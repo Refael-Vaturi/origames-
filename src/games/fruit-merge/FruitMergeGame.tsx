@@ -1,3 +1,5 @@
+import { useArcadePause } from "../arcade/useArcadePause";
+import ArcadePauseControls from "../arcade/ArcadePauseControls";
 import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -37,6 +39,7 @@ const FruitMergeGame = () => {
   useEffect(() => { tRef.current = t; }, [t]);
 
   const [phase, setPhase] = useState<Phase>("menu");
+  const { paused, pausedRef, pause, resume } = useArcadePause(phase === "playing");
   const [finalScore, setFinalScore] = useState(0);
   const [best, setBest] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -53,6 +56,7 @@ const FruitMergeGame = () => {
 
   const startGame = useCallback(() => {
     playClick();
+    resume();
     markSeen();
     const s = createInitialState();
     s.best = best;
@@ -63,7 +67,7 @@ const FruitMergeGame = () => {
     prevPhaseRef.current = "playing";
     scoreAtLastMergeRef.current = 0;
     setPhase("playing");
-  }, [best, markSeen]);
+  }, [best, markSeen, resume]);
 
   // Resize
   useEffect(() => {
@@ -103,7 +107,7 @@ const FruitMergeGame = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
 
-      if (s.phase === "playing") {
+      if (s.phase === "playing" && !pausedRef.current) {
         const container = computeContainer(w, h, safeAreaRef.current.top);
         update(s, dtMs / 1000, container.width, container.height);
         if (s.score > scoreAtLastMergeRef.current) {
@@ -141,14 +145,14 @@ const FruitMergeGame = () => {
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || pausedRef.current) return;
     const w = window.innerWidth;
     const container = computeContainer(w, window.innerHeight, safeAreaRef.current.top);
     setDropX(stateRef.current, pointerX(e.clientX), container.width);
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || pausedRef.current) return;
     const w = window.innerWidth;
     const container = computeContainer(w, window.innerHeight, safeAreaRef.current.top);
     setDropX(stateRef.current, pointerX(e.clientX), container.width);
@@ -175,6 +179,7 @@ const FruitMergeGame = () => {
   return (
     <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
       <canvas
+        data-testid="fruit-merge-canvas"
         ref={canvasRef}
         className="absolute inset-0"
         onPointerMove={handlePointerMove}
@@ -182,12 +187,14 @@ const FruitMergeGame = () => {
         onPointerUp={handlePointerUp}
       />
 
-      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+      {phase !== "playing" && <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
         <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-[#78350f]/70 hover:text-[#78350f] bg-white/40 hover:bg-white/60">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
-      </div>
+      </div>}
 
+      <ArcadePauseControls playing={phase === "playing"} paused={paused} onPause={pause} onResume={resume}
+        onRestart={startGame} onExit={() => navigate("/")} bottomInset={safeArea.bottom} />
       <AnimatePresence>
         {phase === "menu" && (
           <motion.div

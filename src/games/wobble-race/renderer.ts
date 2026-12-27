@@ -1,16 +1,18 @@
+import { getCanvasPalette, canvasAlpha } from "../arcade/palette";
 import { GameState } from "./types";
 import { COURSE_LENGTH, FLOOR_Y_RATIO, PLAYER_RADIUS } from "./config";
 
 const CAMERA_X_RATIO = 0.32;
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, w: number, h: number, time: number, topInset = 0) {
+  const p = getCanvasPalette();
   const floorY = h * FLOOR_Y_RATIO;
   const camX = state.playerX - w * CAMERA_X_RATIO;
   const toScreenX = (worldX: number) => worldX - camX;
 
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, "#38bdf8");
-  bg.addColorStop(1, "#0ea5e9");
+  bg.addColorStop(0, p.sky);
+  bg.addColorStop(1, p.skyDeep);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
@@ -24,8 +26,18 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, w: numbe
     ctx.fill();
   }
 
+  // Distant island skyline and soft sun glow.
+  const sun = ctx.createRadialGradient(w * 0.78, h * 0.2, 8, w * 0.78, h * 0.2, h * 0.26);
+  sun.addColorStop(0, canvasAlpha(p.yellow, 0.35)); sun.addColorStop(1, canvasAlpha(p.yellow, 0));
+  ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = canvasAlpha(p.terrain, 0.22);
+  for (let i = 0; i < 10; i++) {
+    const x = ((i * 210 - camX * 0.15) % (w + 420) + w + 420) % (w + 420) - 210;
+    ctx.beginPath(); ctx.ellipse(x, floorY + 20, 160, 65 + (i % 3) * 22, 0, Math.PI, Math.PI * 2); ctx.fill();
+  }
+
   // Floor with gaps
-  ctx.fillStyle = "#a3e635";
+  ctx.fillStyle = p.terrain;
   let segStart = 0;
   const gaps = state.obstacles.filter((o) => o.type === "gap").sort((a, b) => a.x - b.x);
   for (const gap of gaps) {
@@ -33,8 +45,18 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, w: numbe
     segStart = gap.x + gap.width;
   }
   ctx.fillRect(toScreenX(segStart), floorY, toScreenX(COURSE_LENGTH + 200) - toScreenX(segStart), h - floorY);
-  ctx.fillStyle = "#65a30d";
-  ctx.fillRect(0, floorY, w, 6);
+  // Raised platform lips stop at each gap, rather than painting across holes.
+  ctx.fillStyle = p.terrainEdge;
+  let lipStart = 0;
+  for (const gap of gaps) {
+    ctx.fillRect(toScreenX(lipStart), floorY, gap.x - lipStart, 6);
+    lipStart = gap.x + gap.width;
+  }
+  ctx.fillRect(toScreenX(lipStart), floorY, COURSE_LENGTH + 200 - lipStart, 6);
+  ctx.fillStyle = canvasAlpha(p.paper, 0.09);
+  for (let x = Math.floor(camX / 32) * 32; x < camX + w; x += 32) {
+    if (!gaps.some(g => x >= g.x - 8 && x <= g.x + g.width)) ctx.fillRect(toScreenX(x), floorY + 16, 8, 3);
+  }
 
   // Finish line
   const finishSx = toScreenX(COURSE_LENGTH);
@@ -53,17 +75,17 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, w: numbe
     const pivotY = floorY - 70;
     const tipX = sx + Math.cos(o.angle) * o.armLength;
     const tipY = pivotY + Math.sin(o.angle) * o.armLength;
-    ctx.strokeStyle = "#78350f";
+    ctx.strokeStyle = p.ink;
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(sx - Math.cos(o.angle) * o.armLength, pivotY - Math.sin(o.angle) * o.armLength);
     ctx.lineTo(tipX, tipY);
     ctx.stroke();
-    ctx.fillStyle = "#92400e";
+    ctx.fillStyle = p.yellow;
     ctx.beginPath();
     ctx.arc(sx, pivotY, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#ef4444";
+    ctx.fillStyle = p.red;
     ctx.beginPath();
     ctx.arc(tipX, tipY, 15, 0, Math.PI * 2);
     ctx.fill();
@@ -84,8 +106,8 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, w: numbe
   ctx.scale(1 / stretchY * squish, stretchY * squish);
   ctx.globalAlpha = flash ? 0.4 : 1;
   const grad = ctx.createRadialGradient(-6, -8, 2, 0, 0, PLAYER_RADIUS + 4);
-  grad.addColorStop(0, "#fde047");
-  grad.addColorStop(1, "#f59e0b");
+  grad.addColorStop(0, p.yellow);
+  grad.addColorStop(1, p.pink);
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2);
@@ -93,7 +115,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, w: numbe
   ctx.strokeStyle = "rgba(120,53,15,0.4)";
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = "#78350f";
+  ctx.fillStyle = p.ink;
   ctx.beginPath();
   ctx.arc(-7, -3, 3, 0, Math.PI * 2);
   ctx.arc(7, -3, 3, 0, Math.PI * 2);
@@ -101,13 +123,18 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, w: numbe
   ctx.beginPath();
   ctx.arc(0, 6, 8, 0.1, Math.PI - 0.1);
   ctx.stroke();
+  // Cheek highlights and a headband make the runner readable at phone sizes.
+  ctx.fillStyle = canvasAlpha(p.paper, 0.35);
+  ctx.beginPath(); ctx.ellipse(-PLAYER_RADIUS * 0.38, -PLAYER_RADIUS * 0.45, PLAYER_RADIUS * 0.23, PLAYER_RADIUS * 0.12, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = p.cyan; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS * 0.94, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.restore();
 
   // HUD
   const hudY = topInset + 26;
   ctx.textAlign = "center";
-  ctx.font = "bold 20px sans-serif";
+  ctx.font = "bold 20px Space Grotesk, sans-serif";
   ctx.fillStyle = "#fff";
   const pct = Math.min(100, Math.round((state.playerX / COURSE_LENGTH) * 100));
   ctx.fillText(`${pct}%`, w / 2, hudY);

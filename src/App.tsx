@@ -7,23 +7,23 @@ import { useAuth } from "@/contexts/AuthContext";
 import { applyTheme, getStoredTheme } from "@/lib/theme";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { LanguageProvider } from "@/contexts/LanguageContext";
+import { useLanguage, LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PortalScreen from "./pages/PortalScreen";
-import IronDomeGame from "./games/iron-dome/IronDomeGame";
-import ClickerGame from "./games/clicker/ClickerGame";
-import ColorIdentifyGame from "./games/color-identify/ColorIdentifyGame";
-import CityFindGame from "./games/city-find/CityFindGame";
-import GravityFlipGame from "./games/gravity-flip/GravityFlipGame";
-import RhythmBladeGame from "./games/rhythm-blade/RhythmBladeGame";
-import VelocityDriftGame from "./games/velocity-drift/VelocityDriftGame";
-import CyberShieldGame from "./games/cyber-shield/CyberShieldGame";
-import FruitMergeGame from "./games/fruit-merge/FruitMergeGame";
-import MergeTycoonGame from "./games/merge-tycoon/MergeTycoonGame";
-import WobbleRaceGame from "./games/wobble-race/WobbleRaceGame";
-import RopeSwingGame from "./games/rope-swing/RopeSwingGame";
-import WordLadderGame from "./games/word-ladder/WordLadderGame";
-import DailyTriviaGame from "./games/daily-trivia/DailyTriviaGame";
+const IronDomeGame = lazy(() => import("./games/iron-dome/IronDomeGame"));
+const ClickerGame = lazy(() => import("./games/clicker/ClickerGame"));
+const ColorIdentifyGame = lazy(() => import("./games/color-identify/ColorIdentifyGame"));
+const CityFindGame = lazy(() => import("./games/city-find/CityFindGame"));
+const GravityFlipGame = lazy(() => import("./games/gravity-flip/GravityFlipGame"));
+const RhythmBladeGame = lazy(() => import("./games/rhythm-blade/RhythmBladeGame"));
+const VelocityDriftGame = lazy(() => import("./games/velocity-drift/VelocityDriftGame"));
+const CyberShieldGame = lazy(() => import("./games/cyber-shield/CyberShieldGame"));
+const FruitMergeGame = lazy(() => import("./games/fruit-merge/FruitMergeGame"));
+const MergeTycoonGame = lazy(() => import("./games/merge-tycoon/MergeTycoonGame"));
+const WobbleRaceGame = lazy(() => import("./games/wobble-race/WobbleRaceGame"));
+const RopeSwingGame = lazy(() => import("./games/rope-swing/RopeSwingGame"));
+const WordLadderGame = lazy(() => import("./games/word-ladder/WordLadderGame"));
+const DailyTriviaGame = lazy(() => import("./games/daily-trivia/DailyTriviaGame"));
 import WelcomeScreen from "./pages/WelcomeScreen";
 import HomeScreen from "./pages/HomeScreen";
 import JoinByCodeScreen from "./pages/JoinByCodeScreen";
@@ -63,6 +63,14 @@ const SlipperEscapeGame = lazy(() => import("./games/slipper-escape/SlipperEscap
 
 const queryClient = new QueryClient();
 
+const GameLoading = () => {
+  const { t } = useLanguage();
+  return <div role="status" className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background text-muted-foreground">
+    <div className="h-10 w-10 rounded-full border-2 border-primary/20 border-t-primary motion-safe:animate-spin" aria-hidden="true" />
+    <span className="font-display">{t("game.loading")}</span>
+  </div>;
+};
+
 const LevelUpWrapper = () => {
   const { profile } = useAuth();
   return <LevelUpCelebration level={profile?.level || 0} />;
@@ -82,7 +90,7 @@ const App = () => {
         <AuthProvider>
           <LevelUpWrapper />
           <BrowserRouter>
-            <Routes>
+            <Suspense fallback={<GameLoading />}><Routes>
               {/* Portal - Main hub */}
               <Route path="/" element={<PortalScreen />} />
 
@@ -106,7 +114,7 @@ const App = () => {
               <Route
                 path="/orifoe"
                 element={
-                  <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Loading…</div>}>
+                  <Suspense fallback={<GameLoading />}>
                     <OrifoeGame />
                   </Suspense>
                 }
@@ -114,7 +122,7 @@ const App = () => {
               <Route
                 path="/slipper-escape"
                 element={
-                  <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Loading…</div>}>
+                  <Suspense fallback={<GameLoading />}>
                     <SlipperEscapeGame />
                   </Suspense>
                 }
@@ -174,7 +182,7 @@ const App = () => {
               </Route>
 
               <Route path="*" element={<NotFound />} />
-            </Routes>
+            </Routes></Suspense>
           </BrowserRouter>
         </AuthProvider>
       </LanguageProvider>

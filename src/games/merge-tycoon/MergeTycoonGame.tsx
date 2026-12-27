@@ -1,3 +1,5 @@
+import { useArcadePause } from "../arcade/useArcadePause";
+import ArcadePauseControls from "../arcade/ArcadePauseControls";
 import GameArtwork from "@/components/GameArtwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -37,6 +39,7 @@ const MergeTycoonGame = () => {
   useEffect(() => { tRef.current = t; }, [t]);
 
   const [phase, setPhase] = useState<Phase>("menu");
+  const { paused, pausedRef, pause, resume } = useArcadePause(phase === "playing");
   const [finalScore, setFinalScore] = useState(0);
   const [best, setBest] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -54,6 +57,7 @@ const MergeTycoonGame = () => {
 
   const startGame = useCallback(() => {
     playClick();
+    resume();
     markSeen();
     const s = createInitialState();
     s.best = best;
@@ -62,7 +66,7 @@ const MergeTycoonGame = () => {
     prevPhaseRef.current = "playing";
     setUi({ currency: s.currency, purchaseCount: s.purchaseCount });
     setPhase("playing");
-  }, [best, markSeen]);
+  }, [best, markSeen, resume]);
 
   // Resize
   useEffect(() => {
@@ -101,7 +105,7 @@ const MergeTycoonGame = () => {
       lastTimeRef.current = time;
       const s = stateRef.current;
 
-      if (s.phase === "playing") {
+      if (s.phase === "playing" && !pausedRef.current) {
         update(s, dtMs / 1000);
         const phaseAfter = s.phase as Phase;
         if (phaseAfter === "gameover" && prevPhaseRef.current === "playing") {
@@ -137,7 +141,7 @@ const MergeTycoonGame = () => {
   }, [best]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || pausedRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -149,6 +153,7 @@ const MergeTycoonGame = () => {
   };
 
   const handleBuy = () => {
+    if (phase !== "playing" || pausedRef.current) return;
     const ok = buyGenerator(stateRef.current);
     if (ok) {
       playSuccess();
@@ -178,13 +183,13 @@ const MergeTycoonGame = () => {
 
   return (
     <div className="arcade-screen fixed inset-0 bg-background overflow-hidden select-none touch-none">
-      <canvas ref={canvasRef} className="absolute inset-0" onPointerDown={handlePointerDown} />
+      <canvas data-testid="merge-tycoon-canvas" ref={canvasRef} className="absolute inset-0" onPointerDown={handlePointerDown} />
 
-      <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
+      {phase !== "playing" && <div className="arcade-back absolute left-3 z-20" style={{ top: `calc(0.75rem + ${safeArea.top}px)` }}>
         <Button variant="ghost" size="sm" onClick={() => { playClick(); navigate("/"); }} className="text-foreground/80 hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" /> {t("arcade.back")}
         </Button>
-      </div>
+      </div>}
 
       {phase === "playing" && (
         <div
@@ -208,6 +213,8 @@ const MergeTycoonGame = () => {
         </div>
       )}
 
+      <ArcadePauseControls playing={phase === "playing"} paused={paused} onPause={pause} onResume={resume}
+        onRestart={startGame} onExit={() => navigate("/")} bottomInset={safeArea.bottom} />
       <AnimatePresence>
         {phase === "menu" && (
           <motion.div
