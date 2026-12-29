@@ -10,7 +10,7 @@ const SlipperEscapeGame = () => (
       <title>Roach vs Slipper — Escape the Slipper in 100 Levels | Ori Games</title>
       <meta
         name="description"
-        content="You are a cockroach with 30 seconds to reach the hole in the wall before the slipper lands. 100 levels, free in the browser on phone and computer."
+        content="You are a cockroach with 30 seconds to grab 3 snacks and reach the hole in the wall before the slipper lands. 100 levels, free in the browser on phone and computer."
       />
       <link rel="canonical" href="https://origames.lovable.app/slipper-escape" />
     </Helmet>

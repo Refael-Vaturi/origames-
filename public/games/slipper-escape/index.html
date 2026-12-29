@@ -51,6 +51,10 @@ kbd{font:inherit;font-weight:900;background:var(--sun);border:3px solid var(--in
 button:focus-visible{outline:5px solid var(--sun);outline-offset:4px}
 .stack{display:flex;flex-direction:column;align-items:center;gap:16px}
 #lvl{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;font-size:26px}
+#bag{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 42px);left:20px;display:flex;align-items:center;gap:7px;direction:ltr}
+#bag i{width:28px;height:28px;border:4px solid var(--ink);border-radius:6px;background:#6b5a86}#bag i.on{background:var(--sun);transform:scale(1.12)}
+#pts{font-size:20px;margin-left:8px;direction:rtl;white-space:nowrap}
+#track em{position:absolute;top:50%;width:12px;height:12px;background:var(--sun);border:3px solid var(--ink);transform:translate(-50%,-50%) rotate(45deg)}
 #hint{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 270px));text-align:center}
 .play.sub{font-size:20px;background:var(--paper);padding:8px 22px 10px;border-width:5px;box-shadow:0 5px 0 var(--ink)}.play.sub:hover{background:#fff}
 .btns{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
@@ -64,7 +68,7 @@ button:focus-visible{outline:5px solid var(--sun);outline-offset:4px}
 .lv{font:inherit;color:var(--ink);border:4px solid var(--ink);border-radius:10px;padding:8px 0 6px;cursor:pointer;min-height:62px;touch-action:pan-y}
 .lv b{display:block;font-size:22px;line-height:1.1}.lv small{font-size:14px;white-space:nowrap}
 .lv:hover:not(:disabled){filter:brightness(1.12)}.lv:disabled{background:#6b5a86;color:#d9cdf0;cursor:default}.lv.cur{outline:4px solid var(--lime);outline-offset:2px}
-@media (max-width:700px){.row{grid-template-columns:repeat(5,1fr)}#lvl{top:140px;left:50%;transform:translateX(-50%)}#hint{bottom:150px;max-width:86vw;width:86vw}}
+@media (max-width:700px){.row{grid-template-columns:repeat(5,1fr)}#lvl{top:112px;left:50%;transform:translateX(-50%)}#bag{top:150px;left:50%;transform:translateX(-50%)}#hint{bottom:150px;max-width:86vw;width:86vw}}
 @media (min-width:900px){#menu{align-items:flex-start;justify-content:center;gap:34px;padding-inline-start:5vw}#menu>*{width:min(44vw,600px)}#menu h1{font-size:clamp(56px,9.5vw,138px);margin:0}#menu h1>*{display:block}#menu .stack{align-items:stretch}}
 @media (max-height:520px){.card{font-size:14px;padding:8px 14px}h1{font-size:54px;margin-top:0}.play{font-size:26px;padding:6px 32px 8px}}
 </style>
@@ -73,8 +77,8 @@ button:focus-visible{outline:5px solid var(--sun);outline-offset:4px}
 <canvas id="c" aria-label="משחק תלת־ממד: ג׳וק בורח מאיש עם כפכף"></canvas>
 <div id="hud" hidden>
   <div id="time" class="ink">30</div>
-  <div id="lvl" class="ink"></div><div id="hint" class="card" hidden></div>
-  <div id="track"><div id="fill"></div><i id="him"></i><i id="me"></i><b></b></div>
+  <div id="lvl" class="ink"></div><div id="bag" aria-label="פריטים שנאספו"><i></i><i></i><i></i><span id="pts" class="ink"></span></div><div id="hint" class="card" hidden></div>
+  <div id="track"><div id="fill"></div><em></em><em></em><em></em><i id="him"></i><i id="me"></i><b></b></div>
   <button id="dash" aria-label="זינוק"><u></u><span class="ink">זינוק</span></button>
 </div>
 <div id="stick" hidden><i></i></div>
@@ -82,7 +86,7 @@ button:focus-visible{outline:5px solid var(--sun);outline-offset:4px}
 <div id="menu" class="screen">
   <h1 class="ink"><em>ג׳וק</em> נגד <strong>כפכף</strong></h1>
   <div class="stack">
-    <div class="card" id="how">100 שלבים, וכל אחד קשה מהקודם.<br>יש לך 30 שניות להגיע לחור הירוק בקיר.<br>זזים עם <kbd>החצים</kbd> או <kbd>WASD</kbd>, מזנקים עם <kbd>רווח</kbd>.<br>סימן אדום על הרצפה? שם הכפכף נוחת.</div>
+    <div class="card" id="how">100 שלבים, וכל אחד קשה מהקודם.<br>אוספים 3 דברים, ואז בורחים לחור בקיר. יש 30 שניות!<br>זזים עם <kbd>החצים</kbd> או <kbd>WASD</kbd>, מזנקים עם <kbd>רווח</kbd>.<br>סימן אדום על הרצפה? שם הכפכף נוחת.</div>
     <button class="play" id="start">לברוח!</button>
     <button class="play sub" id="all">כל השלבים</button>
   </div>
@@ -196,15 +200,15 @@ function seg(b,m,a,c,w,col,ink=.05,d=w){if(m){a=M4.pt(m,a);c=M4.pt(m,c)}const v=
 
 /* ───────── שלבים ───────── */
 const LEVELS=100;
-const WORLDS=[['בורחים מהבית','סימן אדום על הרצפה? שם הכפכף נוחת. משנים כיוון!'],['שואב אבק','חדש: שואב אבק רובוטי! מי שנוגע בו עף לאחור.'],['מכה כפולה','חדש: לפעמים הכפכף יורד פעמיים ברצף.'],['כיבוי אורות','חדש: חושך! רואים רק מה שקרוב.'],['מלכודות דבק','חדש: דבק צהוב. רק זינוק מחלץ ממנו מהר.'],['סבתא התעוררה','חדש: סבתא מחכה באמצע הדרך, וגם לה יש כפכף.'],['כפכף ענק','חדש: הכפכף גדל. צריך להתחמק רחוק יותר.'],['ספריי ג׳וקים','חדש: ענן ירוק מסחרר, והכיוונים מתהפכים!'],['מכה משולשת','חדש: שלוש מכות ברצף. לא לעצור!'],['הסיוט של הג׳וק','הכול ביחד. בהצלחה.']];
+const WORLDS=[['בורחים מהבית','אוספים 3 דברים זוהרים, ואז החור נפתח. מסימן אדום בורחים!'],['שואב אבק','חדש: שואב אבק רובוטי! מי שנוגע בו עף לאחור.'],['מכה כפולה','חדש: לפעמים הכפכף יורד פעמיים ברצף.'],['כיבוי אורות','חדש: חושך! רואים רק מה שקרוב.'],['מלכודות דבק','חדש: דבק צהוב. רק זינוק מחלץ ממנו מהר.'],['סבתא התעוררה','חדש: סבתא מחכה באמצע הדרך, וגם לה יש כפכף.'],['כפכף ענק','חדש: הכפכף גדל. צריך להתחמק רחוק יותר.'],['ספריי ג׳וקים','חדש: ענן ירוק מסחרר, והכיוונים מתהפכים!'],['מכה משולשת','חדש: שלוש מכות ברצף. לא לעצור!'],['הסיוט של הג׳וק','הכול ביחד. בהצלחה.']];
 function cfg(n){const d=(n-1)/99,e=Math.max(0,1-(n-1)/12),w=Math.ceil(n/10),r=(from,a,b)=>n<from?0:Math.round(lerp(a,b,(n-from)/(100-from)));
   return{n,d,w,e,wt:lerp(1.05,.7,d)+.7*e,lock:lerp(.46,.41,d)+.35*e,cd:lerp(2.3,1.4,d)+1.9*e,run:lerp(12,15,d)-2*e,near:lerp(8.4,9.3,d)-1.4*e,
     rooms:n<=5?2:n<=60?3:4,clutter:lerp(3,6,d)-1.6*e,pud:r(4,1,3),vac:r(11,1,3),glue:r(41,1,3),gas:r(71,1,3),
-    combo:n>80?3:n>20?2:1,every:n<30?3:2,night:w===4||n>40&&n%4===0,granny:n>50,K:n>60?lerp(1.15,1.28,(n-60)/40):1-.2*e,cap:lerp(14,21.5,d)}}
+    combo:n>80?3:n>20?2:1,every:n<30?3:2,night:w===4||n>40&&n%4===0,granny:n>50,K:n>60?lerp(1.15,1.28,(n-60)/40):1-.2*e,cap:lerp(14.5,22,d)}}
 let LV=cfg(1),level=1,X1=181,HOLE=174,OX=0,seed=1;
 const X0=-12,Z0=-9,Z1=9;
 const sr=(a=1,b)=>{seed=(seed*1664525+1013904223)>>>0;const v=seed/4294967296;return b===undefined?v*a:a+v*(b-a)},pick=a=>a[Math.floor(sr(a.length))];
-const solids=[],covers=[],puddles=[],doors=[],vacs=[],gases=[];
+const solids=[],covers=[],puddles=[],doors=[],vacs=[],gases=[],items=[];
 function solid(x,z,w,d,h,col,y=0){x+=OX;CUTF=1;box(world,null,x,y+h/2,z,w,h,d,col);CUTF=0;solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:y,y1:y+h})}
 const deco=(x,y,z,w,h,d,col,ink=.06,type=0)=>{CUTF=1;box(world,null,x+OX,y,z,w,h,d,col,ink,type);CUTF=0};
 function cover(x0,x1,z0,z1,y){covers.push({x0:x0+OX,x1:x1+OX,z0,z1,y})}
@@ -259,16 +263,24 @@ const SKY=['#3a1f6b','#0f4c75','#7a1f4e','#0d1030','#5a3a10','#5b1f6b','#7a1f1f'
 const hits=(x0,x1,z0,z1,m,low)=>solids.some(s=>(!low||s.y0<1.45)&&x1+m>s.x0&&x0-m<s.x1&&z1+m>s.z0&&z0-m<s.z1);
 const nav={};
 /* המסלול הקצר ביותר לחור, בשניות. מבטיח שכל שלב פתיר */
-function pathfind(){const gs=.5,gw=Math.ceil((X1-X0)/gs),gh=36,D=new Float32Array(gw*gh).fill(1e9),F=new Uint8Array(gw*gh);
+function pathfind(){const gs=.5,gw=Math.ceil((X1-X0)/gs),gh=36,F=new Uint8Array(gw*gh);
   for(let i=0;i<gw;i++)for(let j=0;j<gh;j++){const x=X0+i*gs,z=-9+j*gs;F[i*gh+j]=x>X0+.8&&x<X1-.8&&z<8.4&&z>-8.2&&!hits(x,x,z,z,.85,true)?1:0}
   const W=new Float32Array(gw*gh).fill(1);for(const p of puddles)for(let i=0;i<gw;i++)for(let j=0;j<gh;j++)if(((X0+i*gs-p.x)/p.rx)**2+((-9+j*gs-p.z)/p.rz)**2<1)W[i*gh+j]=p.glue?4:2;
-  const idx=(x,z)=>clamp(Math.round((x-X0)/gs),0,gw-1)*gh+clamp(Math.round((z+9)/gs),0,gh-1),s=idx(HOLE,-8);D[s]=0;
+  const idx=(x,z)=>clamp(Math.round((x-X0)/gs),0,gw-1)*gh+clamp(Math.round((z+9)/gs),0,gh-1),flow=(sx,sz)=>{const D=new Float32Array(gw*gh).fill(1e9),s=idx(sx,sz);D[s]=0;
   const B=[[s]];for(let b=0;b<B.length;b++){const q=B[b];if(!q)continue;for(let h=0;h<q.length;h++){const c=q[h];if(Math.floor(D[c]*2)<b)continue;const i=c/gh|0,j=c%gh;
     for(let a=-1;a<=1;a++)for(let e=-1;e<=1;e++){const I=i+a,J=j+e;if(!a&&!e||I<0||J<0||I>=gw||J>=gh)continue;const k=I*gh+J;if(!F[k])continue;const nd=D[c]+(a&&e?1.4142:1)*W[k];if(nd<D[k]-1e-4){D[k]=nd;const t=Math.floor(nd*2);(B[t]||(B[t]=[])).push(k)}}}}
-  Object.assign(nav,{D,F,idx,gw,gh,gs});return D[idx(5,3)]*gs/9.6}
+  return D};
+  const D=flow(HOLE,-8),S=flow(5,3),best=D[idx(5,3)];Object.assign(nav,{D,F,idx,gw,gh,gs});if(best>1e8)return 99;
+  const det=lerp(4,9,LV.d);
+  for(let q=0;q<3;q++){const mid=5+(HOLE-5)*[.24,.5,.76][q],good=[];let fb=null,fv=1e9;
+    for(let i=0;i<gw;i++){const x=X0+i*gs;if(Math.abs(x-mid)>HOLE*.09||vacs.some(v=>Math.abs(v.x-x)<3.4)||doors.some(o=>Math.abs(o.x-x)<2.5))continue;
+      for(let j=0;j<gh;j++){const k=i*gh+j,z=-9+j*gs,v=S[k]+D[k]-best;if(!F[k]||W[k]>1||v>1e8||hits(x,x,z,z,1,false)||gases.some(g=>Math.hypot(g.x-x,g.z-z)<4))continue;if(v<fv){fv=v;fb=[x,z]}if(v<=det&&v>=det*.35)good.push([x,z])}}
+    const p=good.length?pick(good):fb;if(!p)return 99;items.push({x:p[0],z:p[1],kind:(q+level)%4,got:false})}
+  let sum=0,at=[5,3];for(const it of items){it.D=flow(it.x,it.z);sum+=it.D[idx(at[0],at[1])];at=[it.x,it.z]}
+  return(sum+D[idx(at[0],at[1])])*gs/9.6}
 function layout(n,tryN){
   LV=cfg(n);seed=(n*7919+tryN*104729+17)>>>0;for(let i=0;i<5;i++)sr();
-  world.n=0;for(const a of[solids,covers,puddles,doors,vacs,gases])a.length=0;
+  world.n=0;for(const a of[solids,covers,puddles,doors,vacs,gases,items])a.length=0;
   const names=Object.keys(ROOMS),seq=[];while(seq.length<LV.rooms){const r=pick(names);if(!seq.includes(r)&&!(n===1&&!seq.length&&r!=='bed'))seq.push(r)}
   const segs=[];let x=0;seq.forEach((r,i)=>{segs.push({r,x,w:ROOMS[r].w});x+=ROOMS[r].w+(i<seq.length-1?2:0)});
   HOLE=x+7;X1=x+14;OX=0;
@@ -312,7 +324,7 @@ function initAudio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||w
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
 function tone(f,f2,dur,vol=.3,type='square',when=0){if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur)}
 function noise(dur,vol,freq,type='lowpass',when=0){if(!AC)return;const t=AC.currentTime+when,s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur)}
-const sfx={bump(){tone(240,60,.22,.5,'square')},gas(){noise(.4,.3,6000,'highpass');tone(600,300,.4,.2,'sine')},wake(){tone(520,900,.3,.3,'sawtooth');tone(500,850,.3,.3,'sawtooth',.32)},whoosh(){noise(.3,.4,900,'bandpass')},slam(){tone(150,38,.3,.8,'sine');noise(.16,.8,2600)},clonk(){tone(320,140,.18,.5,'triangle');noise(.08,.5,3000)},
+const sfx={coin(k){const f=[0,660,784,988][k];tone(f,f,.09,.25);tone(f*1.5,f*1.5,.2,.25,'square',.08);if(k===3)[1175,1319,1568].forEach((q,i)=>tone(q,q,.12,.2,'square',.22+i*.09))},bump(){tone(240,60,.22,.5,'square')},gas(){noise(.4,.3,6000,'highpass');tone(600,300,.4,.2,'sine')},wake(){tone(520,900,.3,.3,'sawtooth');tone(500,850,.3,.3,'sawtooth',.32)},whoosh(){noise(.3,.4,900,'bandpass')},slam(){tone(150,38,.3,.8,'sine');noise(.16,.8,2600)},clonk(){tone(320,140,.18,.5,'triangle');noise(.08,.5,3000)},
   splat(k){tone(190,30,.35,.9,'sine');noise(.25,1,1300-k*250);tone(500,90,.16,.25,'sawtooth',.03)},dash(){tone(300,900,.14,.18);noise(.12,.2,4000,'highpass')},
   tick(){tone(1000,1000,.07,.25)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.16,.22,'square',i*.11))},lose(){[392,370,349,262].forEach((f,i)=>tone(f,f*.97,.28,.18,'triangle',i*.24))},step(){noise(.03,.07,5000,'highpass')},stomp(){tone(80,40,.12,.35,'sine')}};
 let beatT=0,beatI=0;const BASS=[55,55,82,55,65,55,98,87];
@@ -323,9 +335,10 @@ const SPEED=9.6,PR=.72,DASH_CD=1.6;
 const G={state:'menu',time:30,t:0,shake:0};window.__G=G;
 const P={};let H={},men=[H];G.P=P;
 let parts=[],cam={p:[4,10,20],t:[0,4,0]},mark=null;
-const save={max:1,stars:{}};try{const o=JSON.parse(localStorage.getItem('juk-save'));if(o&&o.max>=1){save.max=clamp(o.max|0,1,LEVELS);save.stars=o.stars||{}}}catch(e){}
+const save={max:1,stars:{},pts:0};try{const o=JSON.parse(localStorage.getItem('juk-save'));if(o&&o.max>=1){save.max=clamp(o.max|0,1,LEVELS);save.stars=o.stars||{};save.pts=o.pts|0}}catch(e){}
 const store=()=>{try{localStorage.setItem('juk-save',JSON.stringify(save))}catch(e){}};
 function reset(){
+  G.got=0;G.lockT=0;for(const it of items)it.got=false;
   H={};men=[H];
   Object.assign(P,{x:5,z:3,vx:0,vz:0,yaw:Math.PI/2,sy:1,sxz:1,dash:0,cd:0,walk:0,dead:false,dy:0,step:0,look:0,rx:0,rz:0,pulse:0,stun:0,diz:0});
   Object.assign(H,{x:-7,z:1,y:0,yaw:Math.PI/2,mode:'chase',t:0,cd:1.3+2*LV.e,s:0,bend:0,walk:0,mv:0,wave:0,tx:0,tz:0,ty:0,ac:0,combo:0});
@@ -350,7 +363,7 @@ $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
 $('start').onclick=()=>start(level);$('again').onclick=()=>start(G.next||level);$('all').onclick=$('all2').onclick=openLevels;$('back').onclick=()=>{$('levels').hidden=true;showMenu()};
 function showMenu(){$('end').hidden=true;$('menu').hidden=false;$('start').textContent=level===1?'לברוח!':'לברוח בשלב '+level;$('hud').hidden=true}
 function openLevels(){loadLevel(save.max);reset();G.state='menu';G.t=0;$('menu').hidden=$('end').hidden=true;const g=$('grid');g.textContent='';
-  const tot=Object.values(save.stars).reduce((a,b)=>a+b,0);$('total').textContent=tot+' מתוך '+LEVELS*3+' כוכבים';let cur=null;
+  const tot=Object.values(save.stars).reduce((a,b)=>a+b,0);$('total').textContent=tot+' מתוך '+LEVELS*3+' כוכבים, '+save.pts+' נקודות';let cur=null;
   WORLDS.forEach(([name],w)=>{const h=document.createElement('h3');h.textContent=name;g.append(h);const row=document.createElement('div');row.className='row';g.append(row);
     for(let n=w*10+1;n<=w*10+10;n++){const b=document.createElement('button'),st=save.stars[n]||0,open=n<=save.max;b.className='lv';b.style.background=open?PAL[(w*3)%10][1]:'';b.disabled=!open;b.innerHTML='<b>'+n+'</b><small>'+(open?'★'.repeat(st)+'☆'.repeat(3-st):'נעול')+'</small>';b.setAttribute('aria-label','שלב '+n+(open?', '+st+' כוכבים':', נעול'));b.onclick=()=>start(n);if(n===save.max){b.classList.add('cur');cur=b}row.append(b)}});
   $('levels').hidden=false;if(cur){cur.scrollIntoView({block:'center'});cur.focus({preventScroll:true})}}
@@ -366,7 +379,7 @@ function burst(x,y,z,n,col,sp,size,up=5){for(let i=0;i<n;i++){const a=rnd(6.28),
 function collide(o,r,maxY){for(let k=0;k<2;k++)for(const s of solids){if(s.y0>=maxY)continue;const cx=clamp(o.x,s.x0,s.x1),cz=clamp(o.z,s.z0,s.z1);let dx=o.x-cx,dz=o.z-cz;const d2=dx*dx+dz*dz;if(d2>=r*r)continue;
    if(d2>1e-6){const d=Math.sqrt(d2);o.x=cx+dx/d*r;o.z=cz+dz/d*r}
    else{const a=[o.x-s.x0,s.x1-o.x,o.z-s.z0,s.z1-o.z],m=Math.min(...a);if(m===a[0])o.x=s.x0-r;else if(m===a[1])o.x=s.x1+r;else if(m===a[2])o.z=s.z0-r;else o.z=s.z1+r}}
-  o.x=clamp(o.x,X0+r,X1-r);if(!(Math.abs(o.x-HOLE)<1.5-r*.4))o.z=Math.max(o.z,Z0+r);else o.z=Math.max(o.z,-12);o.z=Math.min(o.z,Z1-r+.2)}
+  o.x=clamp(o.x,X0+r,X1-r);if(!(G.got>=3&&Math.abs(o.x-HOLE)<1.5-r*.4))o.z=Math.max(o.z,Z0+r);else o.z=Math.max(o.z,-12);o.z=Math.min(o.z,Z1-r+.2)}
 const coverAt=(x,z)=>covers.find(c=>x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1);
 function groundY(x,z,r=.9){let y=0;for(const s of solids)if(s.y1<=5.3&&x>s.x0-r&&x<s.x1+r&&z>s.z0-r&&z<s.z1+r)y=Math.max(y,s.y1);return y}
 
@@ -386,7 +399,12 @@ function movePlayer(dt){
   P.walk+=v*dt*3.2;P.step+=v*dt;if(P.step>1.5){P.step=0;sfx.step();if(slow)burst(P.x,.2,P.z,2,slow.c,2,.2,3)}
   updateHazards(dt)
 }
-function updateHazards(dt){
+function updateItems(dt){
+  for(const it of items)if(!it.got&&Math.hypot(P.x-it.x,P.z-it.z)<1.8){it.got=true;G.got++;save.pts++;store();sfx.coin(G.got);burst(it.x,1.2,it.z,16,['#ffd21f','#ffffff','#7dff3a'],7,.3,8);pop(G.got===3?'החור נפתח!':'+1','#ffd21f')}
+  G.lockT=Math.max(0,G.lockT-dt);if(G.got<3&&G.lockT<=0&&P.z<-6.8&&Math.abs(P.x-HOLE)<2.4){G.lockT=1.6;sfx.clonk();pop(G.got===2?'חסר עוד אחד!':'חסרים עוד '+(3-G.got)+'!','#ff4438')}
+}
+const goal=()=>{let b=null;for(const it of items)if(!it.got&&(!b||it.x<b.x))b=it;return b||{x:HOLE,z:-8}};
+function updateHazards(dt){updateItems(dt);
   for(const v of vacs){v.z+=v.dir*v.sp*dt;if(v.z>v.b){v.z=v.b;v.dir=-1}if(v.z<v.a){v.z=v.a;v.dir=1}
     const dx=P.x-v.x,dz=P.z-v.z,d=Math.hypot(dx,dz)||.01;if(d<2.25){P.x=v.x+dx/d*2.27;P.z=v.z+dz/d*2.27;collide(P,PR,1.45);if(P.stun<=0){P.stun=.32;P.dash=0;P.vx=dx/d*15;P.vz=dz/d*15;P.pulse=1;sfx.bump();burst(P.x,.8,P.z,8,['#ffd21f','#ffffff'],6,.28);pop('בום!','#ff8a1f')}}}
   for(const g of gases){g.t=(g.t+dt)%3.2;g.on=g.t<1.7;if(g.on){if(Math.random()<dt*34){const a=rnd(6.28),q=rnd(.3,2.8);parts.push({p:[g.x+Math.cos(a)*q,rnd(.3,1.6),g.z+Math.sin(a)*q],v:[0,9,0],s:rnd(.4,.8),c:'#5dff8a',l:.4,r:a})}
@@ -458,7 +476,7 @@ function updateWin(dt){const t=G.t+=dt;P.x=lerp(P.x,HOLE,1-Math.exp(-9*dt));P.z=
   if(t>2.1&&!G.shown){G.shown=1;showEnd(true)}}
 function showEnd(ok){G.next=ok&&level<LEVELS?level+1:0;$('again').textContent=ok?(G.next?'לשלב '+G.next:'שוב מההתחלה'):'עוד פעם';if(ok&&level===LEVELS)G.next=1;$('stars').hidden=!ok;$('stars').innerHTML=ok?'★'.repeat(G.stars)+'<span>'+'★'.repeat(3-G.stars)+'</span>':'';$('stars').setAttribute('aria-label',ok?G.stars+' כוכבים מתוך 3':'');$('end').hidden=false;$('etitle').textContent=ok?(level===LEVELS?'ניצחת את הכפכף!':'שלב '+level+' עבר!'):'נמחצת!';$('etitle').style.color=ok?'#7dff3a':'#ff7ab0';
   const s=G.used&&G.used.toFixed(1),pc=Math.round(clamp((P.x-5)/(HOLE-5),0,1)*100);
-  $('etext').textContent=ok?(level===LEVELS?`סיימת את כל ${LEVELS} השלבים. ג׳וק אגדי.`:`הגעת לחור תוך ${s} שניות.`+(G.stars<3?' מהר יותר ייתן עוד כוכבים.':' מושלם!')):`שלב ${level}: `+(G.timeout?`30 השניות נגמרו אחרי ${pc}% מהדרך.`:`הכפכף תפס אותך אחרי ${pc}% מהדרך.`)+(pc>75?' היית ממש קרוב.':' כשמופיע סימן אדום, משנים כיוון או מזנקים.');
+  $('etext').textContent=ok?(level===LEVELS?`סיימת את כל ${LEVELS} השלבים. ג׳וק אגדי.`:`אספת 3 דברים וברחת תוך ${s} שניות. יש לך ${save.pts} נקודות.`+(G.stars<3?' מהר יותר ייתן עוד כוכבים.':' מושלם!')):`שלב ${level}: `+(G.timeout?'30 השניות נגמרו.':'הכפכף תפס אותך.')+` אספת ${G.got} מתוך 3.`+(pc>75?' היית ממש קרוב.':' כשמופיע סימן אדום, משנים כיוון או מזנקים.');
   if(!ok)sfx.lose()}
 
 function update(dt){
@@ -527,12 +545,23 @@ function drawMan(){const gr=H.g,HC=gr?'#d9d4e8':'#3a1c10',BC=gr?'#ffd9e8':'#2f6b
   seg(b,tb,s2,e2,.95,SKIN,.08);seg(b,tb,e2,fist,.85,SKIN,.08);box(b,tb,fist[0],fist[1],fist[2],1.05,1,1.05,SKIN,.07);
 }
 function drawDyn(){dyn.n=0;CUTF=0;drawRoach();{const keep=H;for(const m of men){if(G.state==='doom'?m!==keep:G.state!=='run'&&m!==men[0])continue;if(Math.abs(m.x-P.x)>45)continue;H=m;drawMan()}H=keep}
+  if(G.state==='run'||G.state==='menu'||G.state==='doom'){const T=performance.now()/1000;
+    for(const it of items){if(it.got)continue;const y=1.35+Math.sin(T*3+it.x)*.25,m=M4.chain(M4.T(it.x,y,it.z),M4.Y(T*1.8));
+      if(it.kind===0){box(dyn,m,0,0,0,1.7,.9,1.2,'#ffd21f',.07,2);box(dyn,m,.35,.2,.6,.4,.35,.08,'#e09a00',0,2);box(dyn,m,-.4,-.15,.6,.3,.3,.08,'#e09a00',0,2);box(dyn,m,-.2,.45,0,.45,.06,.4,'#e09a00',0,2)}
+      else if(it.kind===1){box(dyn,m,0,0,0,1.6,1.6,.5,'#d98a3d',.07,2);for(const[a,b]of[[-.4,.4],[.35,.45],[.1,-.1],[-.45,-.4],[.45,-.35]])box(dyn,m,a,b,0,.3,.3,.6,'#5b2c14',0,2)}
+      else if(it.kind===2){box(dyn,m,0,0,0,1.15,1.15,1.15,'#ffffff',.07,2);box(dyn,m,0,0,0,1.2,.25,1.2,'#bfe9ff',0,2)}
+      else{box(dyn,m,0,0,0,1.1,1,1,'#ff2f7e',.07,2);box(dyn,m,0,0,0,.3,1.05,1.05,'#ffffff',0,2);for(const q of[-1,1])box(dyn,m,q*.9,0,0,.5,.8,.3,'#ff7ab0',.06,2)}
+      box(dyn,null,it.x,.14,it.z,2.6,.05,2.6,'#ffd21f',.05,2);box(dyn,null,it.x,.16,it.z,2,.05,2,'#fff3a8',0,2);
+      for(let i=0;i<3;i++)box(dyn,null,it.x,y+2.2+i*1.3+(T*2%1.3),it.z,.16,.6,.16,'#fff3a8',0,2)}
+    if(G.got<3)for(let i=-2;i<=2;i++)box(dyn,null,HOLE+i*.68,1.45,-8.95,.24,2.9,.24,'#ff3b30',.06);
+    if(G.got<3)box(dyn,null,HOLE,1.5,-8.8,1,.9,.4,'#ffd21f',.07);
+    if(G.state==='run'){const q=goal(),dx=q.x-P.x,dz=q.z-P.z;if(Math.hypot(dx,dz)>4){const m=M4.chain(M4.T(P.x,.2,P.z),M4.Y(Math.atan2(dx,dz))),c=G.got<3?'#ffd21f':'#7dff3a',o=2.7+Math.sin(T*8)*.2;box(dyn,m,0,0,o,.35,.06,.9,c,.05,2);for(const e of[-1,1])box(dyn,M4.chain(m,M4.T(e*.28,.02,o+.45),M4.Y(-e*.785)),0,0,0,.32,.06,.95,c,.05,2)}}}
   for(const v of vacs){const m=M4.chain(M4.T(v.x,0,v.z),M4.Y(G.time*1.5));box(dyn,m,0,.55,0,2.9,.8,2.9,'#2d2440',.08);box(dyn,m,0,.55,0,3.5,.7,1.7,'#2d2440',.08);box(dyn,m,0,1,0,2.2,.3,2.2,'#c9d4e4',.06);box(dyn,m,0,1.25,0,.8,.3,.8,Math.sin(G.time*14)>0?'#ff1f2f':'#7dff3a',.05,2);for(const q of[-1,1])box(dyn,m,q*.7,.62,1.5,.5,.4,.1,'#ff1f2f',.03,2)}
   for(const g of gases){box(dyn,null,g.x,1,g.z,1.2,2,1.2,'#2faa3e',.07);box(dyn,null,g.x,1,g.z,1.26,.7,1.26,'#ffffff',.04);box(dyn,null,g.x,2.25,g.z,.7,.5,.7,g.on?'#5dff8a':'#ff3b30',.06);const q=2.9;for(const e of[-1,1]){box(dyn,null,g.x,.12,g.z+e*q,q*2,.05,.18,g.on?'#5dff8a':'#ffffff',0,2);box(dyn,null,g.x+e*q,.12,g.z,.18,.05,q*2,g.on?'#5dff8a':'#ffffff',0,2)}}
   if(P.diz>0||P.stun>0)for(let i=0;i<4;i++){const a=G.time*7+i*1.571;box(dyn,M4.chain(M4.T(P.x+Math.cos(a)*1.2,2.5,P.z+Math.sin(a)*1.2),M4.Y(a)),0,0,0,.35,.35,.35,'#ffd21f',.05,2)}
   if(mark){const on=mark.k<.5||Math.sin(G.time*45)>-.3,c=on?'#ff1f2f':'#ffffff',m=M4.chain(M4.T(mark.x,.13,mark.z),M4.Y(mark.yaw),M4.S(LV.K,1,LV.K)),k=clamp(mark.k,0,1);
     for(const q of[-1,1]){box(dyn,m,q*1.35,0,0,.28,.06,4.9,c,.05,2);box(dyn,m,0,0,q*2.3,2.9,.06,.28,c,.05,2)}box(dyn,m,0,-.02,0,2.5*k,.05,4.4*k,c,0,2)}
-  if(G.state==='run'||G.state==='menu'){const y=5+Math.sin(performance.now()/180)*.5;box(dyn,null,HOLE,y+1.2,-8,.9,1.8,.6,'#7dff3a',.08,2);for(let i=0;i<3;i++)box(dyn,null,HOLE,y+.1-i*.45,-8,2.4-i*.8,.46,.6,'#7dff3a',.08,2)}
+  if(G.state==='run'||G.state==='menu'){const y=5+Math.sin(performance.now()/180)*.5;const hc=G.got<3?'#ff3b30':'#7dff3a';box(dyn,null,HOLE,y+1.2,-8,.9,1.8,.6,hc,.08,2);for(let i=0;i<3;i++)box(dyn,null,HOLE,y+.1-i*.45,-8,2.4-i*.8,.46,.6,hc,.08,2)}
   if(P.dash>0)for(let i=1;i<4;i++)box(dyn,null,P.x-P.vx*.035*i,.7,P.z-P.vz*.035*i,.8/i+.2,.5,.8/i+.2,'#ffffff',.03,2);
   for(const p of parts){const s=p.s*Math.min(1,p.l*4);box(dyn,M4.chain(M4.T(p.p[0],p.p[1],p.p[2]),M4.Y(p.r),M4.X(p.p[1]>.12?p.r+p.l*6:0)),0,0,0,s,p.p[1]>.12?s:s*.4,s,p.c,.04)}
   dyn.upload()}
@@ -559,11 +588,11 @@ function render(){
     if(pr===pMain){gl.uniformMatrix4fv(u.LP,false,LP);gl.uniform3fv(u.L,SUN);gl.uniform1i(u.SM,0);gl.uniform1f(u.night,G.night||0);gl.uniform3fv(u.lamp,[P.x,0,P.z]);gl.cullFace(gl.BACK)}else gl.cullFace(gl.FRONT);world.draw();dyn.draw()}
 }
 function hud(){if(G.state!=='run')return;const e=$('time'),s=G.time<10?G.time.toFixed(1):String(Math.ceil(G.time));if(e.textContent!==s)e.textContent=s;e.className='ink'+(G.time<=5?' crit':G.time<=10?' hot':'');
-  const pr=x=>clamp((x-5)/(HOLE-5),0,1)*100+'%';$('fill').style.width=$('me').style.left=pr(P.x);$('him').style.left=pr(H.x);$('dash').querySelector('u').style.transform=`scaleY(${1-P.cd/DASH_CD})`}
+  const pr=x=>clamp((x-5)/(HOLE-5),0,1)*100+'%';$('fill').style.width=$('me').style.left=pr(P.x);$('him').style.left=pr(H.x);const slots=$('bag').children,dots=$('track').querySelectorAll('em');for(let i=0;i<3;i++){slots[i].className=i<G.got?'on':'';dots[i].style.left=pr(items[i].x);dots[i].style.visibility=items[i].got?'hidden':''}const pt='נקודות: '+save.pts;if($('pts').textContent!==pt)$('pts').textContent=pt;$('dash').querySelector('u').style.transform=`scaleY(${1-P.cd/DASH_CD})`}
 const STEP=1/120;let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}camera(dt);music();hud();render()}
 G.sim=(s)=>{for(let i=0;i<s*120;i++){update(STEP);if(i%2)camera(1/60)}render()};
-if(matchMedia('(pointer:coarse)').matches)$('how').innerHTML='100 שלבים, וכל אחד קשה מהקודם.<br>יש לך 30 שניות להגיע לחור הירוק בקיר.<br>גוררים אצבע על המסך כדי לזוז, ולוחצים על <kbd>זינוק</kbd> כדי לזנק.<br>סימן אדום על הרצפה? שם הכפכף נוחת.';
+if(matchMedia('(pointer:coarse)').matches)$('how').innerHTML='100 שלבים, וכל אחד קשה מהקודם.<br>אוספים 3 דברים, ואז בורחים לחור בקיר. יש 30 שניות!<br>גוררים אצבע על המסך כדי לזוז, ולוחצים על <kbd>זינוק</kbd> כדי לזנק.<br>סימן אדום על הרצפה? שם הכפכף נוחת.';
 showMenu();requestAnimationFrame(frame);
 </script>
 </body>
